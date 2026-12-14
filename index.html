@@ -2,80 +2,95 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Willamette Valley Disc Golf Go / No-Go</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   :root {
-    --bg: #0f172a;
-    --card: #1e293b;
+    --bg: #0b1120;
+    --card: #162032;
     --card-border: #334155;
     --text: #f8fafc;
-    --muted: #94a3b8;
+    --muted: #cbd5e1;
+    --subtle: #94a3b8;
     --accent: #38bdf8;
     --go: #16a34a;
-    --go-bg: rgba(22, 163, 74, 0.16);
+    --go-bg: rgba(22, 163, 74, 0.2);
     --warn: #d97706;
-    --warn-bg: rgba(217, 119, 6, 0.16);
+    --warn-bg: rgba(217, 119, 6, 0.2);
     --nogo: #dc2626;
-    --nogo-bg: rgba(220, 38, 38, 0.16);
+    --nogo-bg: rgba(220, 38, 38, 0.2);
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
-    line-height: 1.45;
-    padding: 12px;
+    font-size: 16px;
+    line-height: 1.5;
+    padding: 14px 12px 96px 12px;
   }
   .container {
-    max-width: 720px;
+    max-width: 680px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
   }
   header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    flex-wrap: wrap;
   }
   h1 {
-    font-size: 1.22rem;
+    font-size: 1.32rem;
     margin: 0;
+    line-height: 1.25;
     letter-spacing: -0.01em;
   }
   .sub {
-    font-size: 0.82rem;
+    font-size: 0.92rem;
     color: var(--muted);
+  }
+  .subtle {
+    font-size: 0.84rem;
+    color: var(--subtle);
   }
   button {
     cursor: pointer;
     font: inherit;
-    border-radius: 10px;
-    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    border: 1.5px solid var(--card-border);
     background: #0f172a;
     color: var(--text);
-    padding: 8px 12px;
-    font-weight: 600;
-    font-size: 0.88rem;
+    min-height: 46px;
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 0.96rem;
     transition: transform 0.06s ease, background 0.15s ease, border-color 0.15s ease;
   }
-  button:active { transform: scale(0.98); }
+  button:active { transform: scale(0.97); }
   button.active {
     background: var(--accent);
-    color: #082f49;
+    color: #041e2e;
     border-color: var(--accent);
+  }
+  button.danger-btn {
+    border-color: rgba(248, 113, 113, 0.55);
+    color: #fecaca;
+    background: rgba(220, 38, 38, 0.16);
+    min-height: 38px;
+    font-size: 0.86rem;
+    padding: 6px 12px;
   }
   .card {
     background: var(--card);
-    border: 1px solid var(--card-border);
-    border-radius: 14px;
-    padding: 13px;
+    border: 1.5px solid var(--card-border);
+    border-radius: 16px;
+    padding: 15px;
   }
   details.card {
     padding: 0;
@@ -84,12 +99,12 @@
   details.card > summary {
     list-style: none;
     cursor: pointer;
-    padding: 13px 14px;
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-    font-weight: 700;
+    min-height: 54px;
+    padding: 14px 16px;
+    font-size: 0.94rem;
+    letter-spacing: 0.02em;
+    color: var(--text);
+    font-weight: 800;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -97,38 +112,54 @@
   }
   details.card > summary::-webkit-details-marker { display: none; }
   details.card > summary::after {
-    content: "Tap to Expand ▾";
-    font-size: 0.74rem;
-    text-transform: none;
-    letter-spacing: 0;
+    content: "Show ▾";
+    font-size: 0.88rem;
     color: var(--accent);
-    font-weight: 600;
+    font-weight: 700;
+    background: rgba(56, 189, 248, 0.12);
+    padding: 4px 10px;
+    border-radius: 8px;
   }
   details.card[open] > summary::after {
-    content: "Collapse ▴";
+    content: "Hide ▴";
   }
   .details-body {
-    padding: 0 14px 14px 14px;
-    border-top: 1px solid rgba(51, 65, 85, 0.5);
-    padding-top: 12px;
+    padding: 14px 15px 16px 15px;
+    border-top: 1px solid rgba(51, 65, 85, 0.7);
   }
   .section-label {
-    font-size: 0.75rem;
+    font-size: 0.84rem;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-    margin-bottom: 8px;
-    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--subtle);
+    margin-bottom: 10px;
+    font-weight: 800;
+  }
+  /* Horizontal swipeable course bar on narrow phones, wraps cleanly on larger screens */
+  .course-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .course-strip::-webkit-scrollbar { display: none; }
+  .course-strip button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  @media (min-width: 560px) {
+    .course-strip { flex-wrap: wrap; overflow-x: visible; }
   }
   .pill-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 7px;
+    gap: 8px;
   }
   .duration-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
+    gap: 9px;
   }
   @media (min-width: 560px) {
     .duration-grid { grid-template-columns: repeat(4, 1fr); }
@@ -137,21 +168,24 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: center;
     text-align: left;
-    padding: 9px 11px;
+    min-height: 56px;
+    padding: 10px 12px;
   }
   .dur-btn small {
-    font-weight: 400;
-    font-size: 0.75rem;
-    opacity: 0.85;
+    font-weight: 600;
+    font-size: 0.82rem;
+    opacity: 0.88;
+    margin-top: 2px;
   }
   .status-banner {
-    border-radius: 14px;
-    padding: 13px 15px;
-    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 16px;
+    border: 2px solid var(--card-border);
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
   }
   .status-banner.go { background: var(--go-bg); border-color: var(--go); }
   .status-banner.warn { background: var(--warn-bg); border-color: var(--warn); }
@@ -164,153 +198,199 @@
     flex-wrap: wrap;
   }
   .badge {
-    font-weight: 800;
-    font-size: 0.88rem;
-    padding: 3px 10px;
+    font-weight: 900;
+    font-size: 0.98rem;
+    padding: 5px 13px;
     border-radius: 999px;
     letter-spacing: 0.04em;
   }
   .go .badge { background: var(--go); color: #fff; }
   .warn .badge { background: var(--warn); color: #fff; }
   .nogo .badge { background: var(--nogo); color: #fff; }
+  .day-toggle {
+    display: flex;
+    gap: 6px;
+  }
+  .day-toggle button {
+    min-height: 40px;
+    padding: 6px 13px;
+    font-size: 0.9rem;
+  }
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
+    gap: 9px;
   }
   @media (min-width: 560px) {
     .stats-grid { grid-template-columns: repeat(4, 1fr); }
   }
   .stat-box {
-    background: rgba(15, 23, 42, 0.6);
-    border: 1px solid var(--card-border);
-    border-radius: 10px;
-    padding: 9px 10px;
+    background: rgba(11, 17, 32, 0.7);
+    border: 1.5px solid var(--card-border);
+    border-radius: 12px;
+    padding: 11px 12px;
   }
   .stat-val {
-    font-size: 1.08rem;
-    font-weight: 800;
-    margin-top: 2px;
+    font-size: 1.2rem;
+    font-weight: 900;
+    margin-top: 3px;
+    color: #ffffff;
   }
   .stat-note {
-    font-size: 0.74rem;
+    font-size: 0.82rem;
     color: var(--muted);
-    margin-top: 2px;
+    margin-top: 3px;
   }
   .window-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
+    max-height: 290px;
+    overflow-y: auto;
+    padding-right: 4px;
   }
+  .window-list::-webkit-scrollbar { width: 6px; }
+  .window-list::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 6px; }
+  .window-list::-webkit-scrollbar-thumb { background: #475569; border-radius: 6px; }
   .window-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    background: rgba(15, 23, 42, 0.6);
-    border: 1px solid var(--card-border);
-    border-radius: 10px;
-    padding: 9px 11px;
-    flex-wrap: wrap;
+    background: rgba(11, 17, 32, 0.72);
+    border: 1.5px solid var(--card-border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    flex-shrink: 0;
   }
   .window-item.best {
     border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.08);
+  }
+  .window-title {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: #fff;
+  }
+  .window-item button {
+    min-height: 44px;
+    padding: 8px 14px;
+    white-space: nowrap;
   }
   #radarMap {
-    height: 320px;
+    height: 310px;
     width: 100%;
-    border-radius: 10px;
-    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    border: 1.5px solid var(--card-border);
     background: #1e293b;
     z-index: 1;
   }
-  /* Boost contrast and saturation of weather radar tiles so rain pops over topo */
   .radar-tile-boost {
     filter: saturate(1.9) contrast(1.35) brightness(0.95);
   }
-  /* Dim the topo base map slightly so weather colors stand out clearly */
   .topo-tile-muted {
     filter: brightness(0.86) contrast(0.95) saturate(0.85);
   }
   .radar-controls {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    margin-top: 8px;
-    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .radar-controls button {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 0.9rem;
   }
   .opacity-row {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-top: 8px;
-    padding: 6px 10px;
-    background: rgba(15, 23, 42, 0.55);
-    border-radius: 8px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: rgba(11, 17, 32, 0.65);
+    border-radius: 10px;
     border: 1px solid var(--card-border);
   }
   .radar-legend {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.74rem;
+    gap: 8px;
+    font-size: 0.82rem;
     color: var(--muted);
-    margin-top: 6px;
+    margin-top: 8px;
   }
   .legend-bar {
-    height: 8px;
+    height: 10px;
     width: 110px;
-    border-radius: 4px;
+    border-radius: 5px;
     background: linear-gradient(90deg, #22c55e 0%, #eab308 45%, #f97316 75%, #dc2626 100%);
   }
   .bars-wrap {
     display: flex;
     align-items: flex-end;
-    gap: 6px;
-    height: 92px;
-    padding-top: 14px;
+    gap: 8px;
+    height: 108px;
+    padding-top: 16px;
     overflow-x: auto;
   }
   .bar-col {
     flex: 1;
-    min-width: 34px;
+    min-width: 40px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    font-size: 0.7rem;
+    gap: 5px;
+    font-size: 0.8rem;
     color: var(--muted);
   }
   .bar {
     width: 100%;
-    border-radius: 5px 5px 0 0;
+    border-radius: 6px 6px 0 0;
     background: var(--accent);
-    min-height: 4px;
+    min-height: 6px;
   }
   .bar-val {
-    font-size: 0.68rem;
+    font-size: 0.78rem;
     color: var(--text);
-    font-weight: 700;
+    font-weight: 800;
   }
   .sliders {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 14px;
   }
   @media (min-width: 520px) {
     .sliders { grid-template-columns: 1fr 1fr; }
   }
-  input[type="range"] { width: 100%; }
-  input[type="date"], input[type="time"], input[type="text"], textarea {
-    background: #0f172a;
-    color: var(--text);
-    border: 1px solid var(--card-border);
-    border-radius: 8px;
-    padding: 8px 10px;
-    font: inherit;
+  input[type="range"] {
+    width: 100%;
+    height: 32px;
+    accent-color: var(--accent);
   }
-  textarea { width: 100%; min-height: 76px; resize: vertical; }
+  .datetime-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .field-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  input[type="date"], input[type="time"], input[type="text"], textarea {
+    background: #0b1120;
+    color: var(--text);
+    border: 1.5px solid var(--card-border);
+    border-radius: 10px;
+    min-height: 46px;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 1rem;
+    width: 100%;
+  }
+  textarea { min-height: 78px; resize: vertical; line-height: 1.45; }
   .row-between {
     display: flex;
     justify-content: space-between;
@@ -319,36 +399,66 @@
     flex-wrap: wrap;
   }
   .disc-pill {
-    display: inline-block;
-    margin-top: 6px;
-    padding: 5px 10px;
-    border-radius: 8px;
+    display: block;
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
     background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.4);
-    font-size: 0.82rem;
-    color: #bae6fd;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    font-size: 0.92rem;
+    color: #e0f2fe;
+    font-weight: 600;
   }
   a.map-link {
     color: var(--accent);
     text-decoration: none;
-    font-size: 0.84rem;
-    font-weight: 600;
+    font-size: 0.92rem;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.1);
   }
   .saved-toast {
-    font-size: 0.75rem;
+    font-size: 0.84rem;
+    font-weight: 700;
     color: #4ade80;
     opacity: 0;
     transition: opacity 0.25s ease;
   }
   .saved-toast.show { opacity: 1; }
+
+  /* Sticky thumb-friendly quick bar at bottom of phone screen */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(10px);
+    border-top: 1.5px solid var(--card-border);
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom)) 12px;
+    z-index: 999;
+  }
+  .bottom-bar-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .bottom-bar button, .bottom-bar a button {
+    width: 100%;
+    min-height: 48px;
+    font-size: 0.98rem;
+  }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
     <div>
-      <h1>Willamette Valley Disc Golf Go / No-Go</h1>
-      <div class="sub" id="syncStatus">Connecting to live Open-Meteo weather...</div>
+      <h1>Willamette Disc Golf</h1>
+      <div class="subtle" id="syncStatus">Loading live weather...</div>
     </div>
     <div style="display:flex; align-items:center; gap:8px;">
       <span class="saved-toast" id="savedToast">✓ Saved</span>
@@ -357,29 +467,28 @@
   </header>
 
   <div class="card">
-    <div class="section-label">1. Pick Your Course</div>
-    <div class="pill-row" id="courseButtons"></div>
-    <div style="margin-top:10px;" class="row-between">
-      <div class="sub" id="courseNoteText"></div>
-      <a class="map-link" id="mapsLink" target="_blank" rel="noopener">Open in Maps ↗</a>
+    <div class="row-between" style="margin-bottom:10px;">
+      <div class="section-label" style="margin:0;">1. Course</div>
+      <a class="map-link" id="mapsLink" target="_blank" rel="noopener">Directions ↗</a>
     </div>
+    <div class="course-strip" id="courseButtons"></div>
     <div class="disc-pill" id="discAdvice">Checking wind for disc advice...</div>
   </div>
 
   <div class="card">
-    <div class="section-label">2. Pick Round Timeframe</div>
+    <div class="section-label">2. Round Length</div>
     <div class="duration-grid" id="durationButtons"></div>
   </div>
 
   <div class="status-banner go" id="statusBanner">
     <div class="status-top">
       <span class="badge" id="statusBadge">LOADING</span>
-      <span class="sub" id="daySelectWrap">
+      <div class="day-toggle">
         <button class="active" id="day0Btn" onclick="setDayOffset(0)">Today</button>
         <button id="day1Btn" onclick="setDayOffset(1)">Tomorrow</button>
-      </span>
+      </div>
     </div>
-    <div id="statusHeadline" style="font-weight:700; font-size:1.02rem;">Scanning course daylight wind &amp; rain...</div>
+    <div id="statusHeadline" style="font-weight:800; font-size:1.12rem; color:#fff;">Scanning daylight wind &amp; rain...</div>
     <div class="sub" id="statusSub"></div>
   </div>
 
@@ -387,17 +496,17 @@
     <div class="stat-box">
       <div class="section-label" style="margin:0;">Wind / Gust</div>
       <div class="stat-val" id="statWind">-- mph</div>
-      <div class="stat-note" id="statWindSub">Window avg / peak</div>
+      <div class="stat-note" id="statWindSub">Avg / peak gust</div>
     </div>
     <div class="stat-box">
       <div class="section-label" style="margin:0;">Rain &amp; Temp</div>
       <div class="stat-val" id="statRainTemp">--% • --°</div>
-      <div class="stat-note" id="statRainSub">Max rain chance</div>
+      <div class="stat-note" id="statRainSub">Best window</div>
     </div>
     <div class="stat-box">
       <div class="section-label" style="margin:0;">Sunrise</div>
       <div class="stat-val" id="statSunrise">--:--</div>
-      <div class="stat-note">First light at course</div>
+      <div class="stat-note">First light</div>
     </div>
     <div class="stat-box">
       <div class="section-label" style="margin:0;">Sunset / Last Tee</div>
@@ -407,9 +516,9 @@
   </div>
 
   <div class="card">
-    <div class="row-between" style="margin-bottom:8px;">
-      <div class="section-label" style="margin:0;" id="windowsHeader">Top Daylight Windows</div>
-      <span class="sub" id="windowCountNote"></span>
+    <div class="row-between" style="margin-bottom:10px;">
+      <div class="section-label" style="margin:0;" id="windowsHeader">Daylight Tee Windows</div>
+      <span class="subtle" id="windowCountNote">Scroll list</span>
     </div>
     <div class="window-list" id="windowList">
       <div class="sub">Loading live hourly forecast...</div>
@@ -420,56 +529,58 @@
   <details class="card" id="radarDetails" open>
     <summary>Live NOAA Radar &amp; Topo Map</summary>
     <div class="details-body">
+      <div class="row-between" style="margin-bottom:8px;">
+        <span class="sub" id="radarTimestamp" style="font-weight:700;">NOAA NEXRAD (Past 45m)</span>
+        <span class="subtle">100% Keyless</span>
+      </div>
       <div id="radarMap"></div>
       <div class="radar-controls">
-        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-          <button id="radarPlayBtn" onclick="toggleRadarPlay()">Pause</button>
-          <button id="baseMapBtn" onclick="toggleBaseMap()">Map: Topo</button>
-          <span class="sub" id="radarTimestamp">NOAA NEXRAD (Past 45m)</span>
-        </div>
+        <button id="radarPlayBtn" onclick="toggleRadarPlay()">Pause</button>
+        <button id="baseMapBtn" onclick="toggleBaseMap()">Map: Topo</button>
         <button onclick="recenterRadar()">Center Pin</button>
       </div>
       <div class="opacity-row">
-        <span class="sub" style="white-space:nowrap;">Radar Boldness:</span>
+        <span class="sub" style="white-space:nowrap; font-weight:700;">Radar Boldness</span>
         <input type="range" id="radarOpacity" min="45" max="100" value="88" oninput="updateRadarOpacity()">
-        <strong id="radarOpacityVal" style="font-size:0.82rem;">88%</strong>
+        <strong id="radarOpacityVal" style="font-size:0.94rem; min-width:42px; text-align:right;">88%</strong>
       </div>
       <div class="radar-legend">
-        <span>Light Rain</span>
+        <span>Light</span>
         <div class="legend-bar"></div>
-        <span>Heavy</span>
-        <span style="margin-left:auto;">100% Keyless (NOAA / Esri)</span>
+        <span>Heavy Rain</span>
       </div>
     </div>
   </details>
 
   <!-- Collapsible Hourly Charts -->
   <details class="card" id="chartsDetails">
-    <summary>Hourly Wind &amp; Rain Graphs</summary>
+    <summary>Hourly Wind, Rain &amp; Temp Graphs</summary>
     <div class="details-body">
-      <div class="section-label">Daylight Wind Gusts (mph)</div>
+      <div class="section-label">Wind Gusts (mph)</div>
       <div class="bars-wrap" id="windBars"></div>
-      <div class="section-label" style="margin-top:14px;">Daylight Rain Chance (%)</div>
+      <div class="section-label" style="margin-top:16px;">Rain Chance (%)</div>
       <div class="bars-wrap" id="rainBars"></div>
+      <div class="section-label" style="margin-top:16px;">Temperature (°F)</div>
+      <div class="bars-wrap" id="tempBars"></div>
     </div>
   </details>
 
   <!-- Collapsible Go / No-Go Limits -->
   <details class="card" id="limitsDetails">
-    <summary>Go / No-Go Wind &amp; Rain Limits (Auto-Saved)</summary>
+    <summary>Go / No-Go Wind &amp; Rain Limits</summary>
     <div class="details-body">
       <div class="sliders">
         <div>
-          <div class="row-between"><span class="sub">Max Gust Limit</span><strong id="gustLimitVal">18 mph</strong></div>
+          <div class="row-between"><span class="sub">Max Gust Limit</span><strong id="gustLimitVal" style="font-size:1.05rem;">18 mph</strong></div>
           <input type="range" id="gustLimit" min="8" max="35" value="18" oninput="updateLimits()">
         </div>
         <div>
-          <div class="row-between"><span class="sub">Max Rain Chance</span><strong id="rainLimitVal">35%</strong></div>
+          <div class="row-between"><span class="sub">Max Rain Chance</span><strong id="rainLimitVal" style="font-size:1.05rem;">35%</strong></div>
           <input type="range" id="rainLimit" min="10" max="90" step="5" value="35" oninput="updateLimits()">
         </div>
       </div>
-      <div style="margin-top:10px; text-align:right;">
-        <button onclick="resetSavedSettings()" style="font-size:0.78rem; padding:6px 10px;">Reset Saved Settings</button>
+      <div style="margin-top:12px; text-align:right;">
+        <button onclick="resetSavedSettings()" class="danger-btn">Reset All Settings</button>
       </div>
     </div>
   </details>
@@ -478,49 +589,55 @@
   <details class="card" id="smsDetails" open>
     <summary>Group Round SMS Invite</summary>
     <div class="details-body">
-      <div class="row-between" style="margin-bottom:10px;">
-        <div>
-          <span class="sub">Date: </span>
+      <div class="datetime-grid">
+        <div class="field-stack">
+          <span class="subtle">Date</span>
           <input type="date" id="inviteDate" onchange="renderSms()">
         </div>
-        <div>
-          <span class="sub">Tee Time: </span>
+        <div class="field-stack">
+          <span class="subtle">Tee Time</span>
           <input type="time" id="inviteTime" value="10:00" onchange="renderSms()">
         </div>
       </div>
-      <div class="sub" style="margin-bottom:6px;">Cardmates (Tap to Toggle — Auto-Saved):</div>
-      <div class="pill-row" id="crewPills" style="margin-bottom:8px;"></div>
-      <div class="row-between" style="margin-bottom:10px;">
-        <div style="display:flex; gap:6px; flex:1;">
-          <input type="text" id="newMateInput" placeholder="Add cardmate name..." style="flex:1;" onkeydown="if(event.key==='Enter') addCardmate()">
-          <button onclick="addCardmate()">+ Add</button>
-        </div>
-        <label class="sub" style="display:flex; align-items:center; gap:6px;">
-          <input type="checkbox" id="includeNote" checked onchange="saveSettings(); renderSms()"> Include course note
-        </label>
+      <div class="row-between" style="margin-bottom:8px;">
+        <span class="sub" style="font-weight:700;">Cardmates (Tap to Toggle)</span>
+        <button type="button" class="danger-btn" onclick="clearSavedNames()">Clear Saved Names</button>
+      </div>
+      <div class="pill-row" id="crewPills" style="margin-bottom:10px;"></div>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <input type="text" id="newMateInput" placeholder="Add cardmate name..." style="flex:1;" onkeydown="if(event.key==='Enter') addCardmate()">
+        <button onclick="addCardmate()" style="white-space:nowrap;">+ Add</button>
       </div>
       <textarea id="smsPreview" readonly></textarea>
-      <div class="row-between" style="margin-top:8px;">
-        <button class="active" onclick="copyInvite()" id="copyBtn">Copy Invite Text</button>
-        <a id="smsLaunch" style="text-decoration:none;"><button type="button">Open SMS App</button></a>
+      <div class="datetime-grid" style="margin-top:10px; margin-bottom:0;">
+        <button class="active" onclick="copyInvite()" id="copyBtn">Copy Text</button>
+        <a id="smsLaunch" style="text-decoration:none;"><button type="button" style="width:100%;">Open SMS</button></a>
       </div>
     </div>
   </details>
 </div>
 
+<!-- Sticky Thumb-Friendly Action Bar -->
+<div class="bottom-bar">
+  <div class="bottom-bar-inner">
+    <button class="active" onclick="copyInvite()" id="stickyCopyBtn">Copy Invite</button>
+    <a id="stickySmsLaunch" style="text-decoration:none;"><button type="button">Send SMS</button></a>
+  </div>
+</div>
+
 <script>
-const STORAGE_KEY = 'wv_disc_golf_settings_v5';
+const STORAGE_KEY = 'wv_disc_golf_settings_v7';
 
 const COURSES = [
-  { id: 'alton', name: 'Alton Baker', lat: 44.0556, lon: -123.0801, note: 'Pay-to-play ($5/day) near Autzen. Mix of open river breeze and old filbert trees.' },
-  { id: 'westmoreland', name: 'Westmoreland', lat: 44.0397, lon: -123.1156, note: 'Westmoreland Disc Golf Course (Eugene): Quick 9-hole neighborhood park loop. Open fairways feel every gust.' },
-  { id: 'stewart', name: 'Stewart Pond', lat: 44.0419, lon: -123.1539, note: 'Flat, technical brush & ponds in West Eugene. Can get muddy after heavy rain.' },
-  { id: 'dexter', name: 'Dexter Park', lat: 43.9182, lon: -122.8152, note: 'Championship woods & elevation by Dexter Lake. Sheltered from valley wind.' },
-  { id: 'clearwater', name: 'Clearwater', lat: 44.0457, lon: -122.9565, note: 'Springfield Middle Fork trailside course. Mostly wooded with a few open bombers.' },
-  { id: 'campserene', name: 'Camp Serene', lat: 44.0518, lon: -123.4358, note: 'Private wooded course near Noti (check open play/event days). Great wind shelter.' },
-  { id: 'willamette', name: 'Willamette Park', lat: 44.5446, lon: -123.2530, note: 'South Corvallis riverfront holes. Watch for crosswinds off the Willamette River.' },
-  { id: 'adair', name: 'Adair Park', lat: 44.6754, lon: -123.2189, note: 'Classic 18-hole park & woods north of Corvallis. Dry footing most of the year.' },
-  { id: 'cottage', name: 'Cottage Grove', lat: 43.7885, lon: -123.0588, note: 'Lincoln Park south-valley layout. Fun option when Eugene courses are packed.' }
+  { id: 'alton', name: 'Alton Baker', lat: 44.0556, lon: -123.0801 },
+  { id: 'westmoreland', name: 'Westmoreland', lat: 44.0397, lon: -123.1156 },
+  { id: 'stewart', name: 'Stewart Pond', lat: 44.0419, lon: -123.1539 },
+  { id: 'dexter', name: 'Dexter Park', lat: 43.9182, lon: -122.8152 },
+  { id: 'clearwater', name: 'Clearwater', lat: 44.0457, lon: -122.9565 },
+  { id: 'campserene', name: 'Camp Serene', lat: 44.0518, lon: -123.4358 },
+  { id: 'willamette', name: 'Willamette Park', lat: 44.5446, lon: -123.2530 },
+  { id: 'adair', name: 'Adair Park', lat: 44.6754, lon: -123.2189 },
+  { id: 'cottage', name: 'Cottage Grove', lat: 43.7885, lon: -123.0588 }
 ];
 
 const DURATIONS = [
@@ -543,12 +660,11 @@ let dayOffset = 0;
 let weatherData = null;
 let crew = JSON.parse(JSON.stringify(DEFAULT_CREW));
 
-// Map & Radar state (100% keyless Esri Topo + Esri Dark Gray + NOAA/IEM NEXRAD)
 let radarMap = null;
 let courseMarker = null;
 let topoBaseLayer = null;
 let slateBaseLayer = null;
-let baseMapMode = 'topo'; // 'topo' or 'slate'
+let baseMapMode = 'topo';
 let nexradLayers = [];
 let nexradLabels = [];
 let radarIndex = 0;
@@ -580,11 +696,8 @@ function loadSavedSettings() {
       document.getElementById('radarOpacity').value = Math.round(radarOpacity * 100);
       document.getElementById('radarOpacityVal').textContent = Math.round(radarOpacity * 100) + '%';
     }
-    if (Array.isArray(s.crew) && s.crew.length) {
+    if (Array.isArray(s.crew)) {
       crew = s.crew;
-    }
-    if (typeof s.includeNote === 'boolean') {
-      document.getElementById('includeNote').checked = s.includeNote;
     }
     if (s.baseMapMode === 'slate' || s.baseMapMode === 'topo') {
       baseMapMode = s.baseMapMode;
@@ -614,7 +727,6 @@ function saveSettings() {
       rainLimit: Number(document.getElementById('rainLimit').value),
       radarOpacity,
       crew,
-      includeNote: document.getElementById('includeNote').checked,
       baseMapMode,
       openSections
     };
@@ -638,10 +750,10 @@ function resetSavedSettings() {
   document.getElementById('rainLimit').value = 35;
   document.getElementById('gustLimitVal').textContent = '18 mph';
   document.getElementById('rainLimitVal').textContent = '35%';
-  document.getElementById('includeNote').checked = true;
   renderCourseButtons();
   renderDurationButtons();
   renderCrew();
+  renderSms();
   showRadarFrame(radarIndex);
   loadCourseWeather();
 }
@@ -671,7 +783,10 @@ function renderCourseButtons() {
   COURSES.forEach(c => {
     const btn = document.createElement('button');
     btn.textContent = c.name;
-    if (c.id === selectedCourse.id) btn.classList.add('active');
+    if (c.id === selectedCourse.id) {
+      btn.classList.add('active');
+      setTimeout(() => btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }), 50);
+    }
     btn.onclick = () => {
       selectedCourse = c;
       saveSettings();
@@ -681,7 +796,6 @@ function renderCourseButtons() {
     };
     wrap.appendChild(btn);
   });
-  document.getElementById('courseNoteText').textContent = selectedCourse.note;
   document.getElementById('mapsLink').href = `https://www.google.com/maps/search/?api=1&query=${selectedCourse.lat},${selectedCourse.lon}`;
 }
 
@@ -730,17 +844,14 @@ function initRadar() {
     return;
   }
 
-  // Zoom 9 shows regional rain bands moving into the Willamette Valley clearly
   radarMap = L.map('radarMap', { zoomControl: true }).setView([selectedCourse.lat, selectedCourse.lon], 9);
 
-  // 100% Keyless Esri World Topo Map (terrain contours, rivers, hills, roads)
   topoBaseLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
     attribution: 'Tiles &copy; Esri &mdash; USGS, NOAA',
     className: 'topo-tile-muted',
     maxZoom: 18
   });
 
-  // 100% Keyless Esri Dark Gray Canvas (zero API key watermarks, clean slate for radar)
   slateBaseLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
     attribution: 'Tiles &copy; Esri',
     maxZoom: 16
@@ -748,14 +859,14 @@ function initRadar() {
 
   if (baseMapMode === 'slate') {
     slateBaseLayer.addTo(radarMap);
-    document.getElementById('baseMapBtn').textContent = 'Map: Clean Slate';
+    document.getElementById('baseMapBtn').textContent = 'Map: Slate';
   } else {
     topoBaseLayer.addTo(radarMap);
     document.getElementById('baseMapBtn').textContent = 'Map: Topo';
   }
 
   courseMarker = L.circleMarker([selectedCourse.lat, selectedCourse.lon], {
-    radius: 8,
+    radius: 9,
     fillColor: '#0284c7',
     color: '#ffffff',
     weight: 2.5,
@@ -772,7 +883,7 @@ function toggleBaseMap() {
     radarMap.removeLayer(topoBaseLayer);
     slateBaseLayer.addTo(radarMap);
     baseMapMode = 'slate';
-    document.getElementById('baseMapBtn').textContent = 'Map: Clean Slate';
+    document.getElementById('baseMapBtn').textContent = 'Map: Slate';
   } else {
     radarMap.removeLayer(slateBaseLayer);
     topoBaseLayer.addTo(radarMap);
@@ -788,7 +899,6 @@ function buildNexradFrames() {
   nexradLayers = [];
   nexradLabels = [];
 
-  // Iowa Environmental Mesonet (NOAA NEXRAD) free animated past frames (no API key ever required)
   const steps = [
     { suffix: 'nexrad-n0q-900913-m45m', minsAgo: 45 },
     { suffix: 'nexrad-n0q-900913-m40m', minsAgo: 40 },
@@ -842,7 +952,7 @@ function startRadarLoop() {
 
 function toggleRadarPlay() {
   radarPlaying = !radarPlaying;
-  document.getElementById('radarPlayBtn').textContent = radarPlaying ? 'Pause Loop' : 'Play Loop';
+  document.getElementById('radarPlayBtn').textContent = radarPlaying ? 'Pause' : 'Play';
 }
 
 function recenterRadar() {
@@ -855,17 +965,17 @@ function recenterRadar() {
 
 async function loadCourseWeather() {
   const syncEl = document.getElementById('syncStatus');
-  syncEl.textContent = `Fetching live Open-Meteo forecast for ${selectedCourse.name}...`;
+  syncEl.textContent = `Updating ${selectedCourse.name}...`;
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${selectedCourse.lat}&longitude=${selectedCourse.lon}&hourly=temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m&daily=sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FLos_Angeles&forecast_days=3`;
   try {
     const res = await fetch(url);
     if (!res.ok) throw new Error('Weather API returned ' + res.status);
     weatherData = await res.json();
     const now = new Date();
-    syncEl.textContent = `Live Open-Meteo • ${selectedCourse.name} (${selectedCourse.lat.toFixed(4)}° N, ${Math.abs(selectedCourse.lon).toFixed(4)}° W) • Updated ${now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
+    syncEl.textContent = `${selectedCourse.name} • Live ${now.toLocaleTimeString([], {hour: 'numeric', minute:'2-digit'})}`;
     evaluateForecast();
   } catch (err) {
-    syncEl.textContent = `Could not reach Open-Meteo (${err.message}). Check internet connection and tap Refresh.`;
+    syncEl.textContent = `Offline (${err.message}). Tap Refresh.`;
   }
 }
 
@@ -891,7 +1001,7 @@ function evaluateForecast() {
   const lastTeeDate = new Date(sunsetDate.getTime() - selectedDuration.mins * 60000);
   document.getElementById('statSunrise').textContent = fmtTime(sunriseIso);
   document.getElementById('statSunset').textContent = fmtTime(sunsetIso);
-  document.getElementById('statLastTee').textContent = `Last ${selectedDuration.label} tee: ${fmtTime(lastTeeDate.toISOString())}`;
+  document.getElementById('statLastTee').textContent = `Last tee: ${fmtTime(lastTeeDate.toISOString())}`;
 
   const hourly = weatherData.hourly;
   const dayHours = [];
@@ -943,10 +1053,9 @@ function evaluateForecast() {
   }
 
   windows.sort((a, b) => a.score - b.score);
-  const top = windows.slice(0, 4);
 
-  document.getElementById('windowsHeader').textContent = `Top ${selectedDuration.label} Windows (${selectedDuration.sub})`;
-  document.getElementById('windowCountNote').textContent = `${windows.length} playable daylight slots`;
+  document.getElementById('windowsHeader').textContent = `${selectedDuration.label} Tee Windows`;
+  document.getElementById('windowCountNote').textContent = `${windows.length} slots`;
 
   const listEl = document.getElementById('windowList');
   const banner = document.getElementById('statusBanner');
@@ -954,22 +1063,22 @@ function evaluateForecast() {
   const headline = document.getElementById('statusHeadline');
   const sub = document.getElementById('statusSub');
 
-  if (top.length === 0) {
+  if (windows.length === 0) {
     banner.className = 'status-banner nogo';
-    badge.textContent = 'NO-GO (DARK)';
-    headline.textContent = `Not enough daylight left today for ${selectedDuration.label} (${selectedDuration.sub}).`;
-    sub.textContent = 'Switch to Quick 9 or tap Tomorrow above.';
+    badge.textContent = 'NO-GO • DARK';
+    headline.textContent = `Not enough daylight left today for ${selectedDuration.label}.`;
+    sub.textContent = 'Tap Quick 9 or Tomorrow above.';
     listEl.innerHTML = '<div class="sub">No remaining daylight slots fit this round length today.</div>';
     document.getElementById('statWind').textContent = '-- mph';
     document.getElementById('statRainTemp').textContent = '--% • --°';
     return;
   }
 
-  const best = top[0];
+  const best = windows[0];
   document.getElementById('statWind').textContent = `${best.avgWind} / ${best.maxGust} mph`;
-  document.getElementById('statWindSub').textContent = `Avg ${best.avgWind} • Peak gust ${best.maxGust} mph`;
+  document.getElementById('statWindSub').textContent = `Avg ${best.avgWind} • Gust ${best.maxGust} mph`;
   document.getElementById('statRainTemp').textContent = `${best.maxRain}% • ${best.avgTemp}°F`;
-  document.getElementById('statRainSub').textContent = `Best window: ${best.label}`;
+  document.getElementById('statRainSub').textContent = `${best.label}`;
 
   const overGust = best.maxGust > gustLimit;
   const overRain = best.maxRain > rainLimit;
@@ -977,32 +1086,32 @@ function evaluateForecast() {
   if (!overGust && !overRain) {
     banner.className = 'status-banner go';
     badge.textContent = 'GREEN • GO';
-    headline.textContent = `Best ${selectedDuration.label} Tee Time: ${best.label}`;
-    sub.textContent = `Gusts stay under ${best.maxGust} mph and rain chance peaks at ${best.maxRain}%.`;
+    headline.textContent = `Best Tee Time: ${best.label}`;
+    sub.textContent = `Gusts under ${best.maxGust} mph • Rain chance ${best.maxRain}%`;
   } else if (best.maxGust <= gustLimit + 6 && best.maxRain <= rainLimit + 20) {
     banner.className = 'status-banner warn';
     badge.textContent = 'YELLOW • CAUTION';
-    headline.textContent = `Playable Window at ${best.label}, Bring Towels / Overstable Discs`;
-    sub.textContent = `Peak gusts ${best.maxGust} mph (limit ${gustLimit}) • Rain chance ${best.maxRain}% (limit ${rainLimit}%).`;
+    headline.textContent = `Playable at ${best.label}`;
+    sub.textContent = `Gusts ${best.maxGust} mph (limit ${gustLimit}) • Rain ${best.maxRain}% (limit ${rainLimit}%)`;
   } else {
     banner.className = 'status-banner nogo';
     badge.textContent = 'RED • NO-GO';
-    headline.textContent = `Rough Conditions Even in Best Window (${best.label})`;
-    sub.textContent = `Gusts hit ${best.maxGust} mph and rain chance hits ${best.maxRain}%. Consider Tomorrow or a wooded course like Dexter.`;
+    headline.textContent = `Rough Weather (${best.label})`;
+    sub.textContent = `Gusts ${best.maxGust} mph • Rain ${best.maxRain}% — check Tomorrow or Dexter.`;
   }
 
   updateDiscAdvice(best.maxGust, best.maxRain);
 
   listEl.innerHTML = '';
-  top.forEach((w, idx) => {
+  windows.forEach((w, idx) => {
     const row = document.createElement('div');
     row.className = 'window-item' + (idx === 0 ? ' best' : '');
     row.innerHTML = `
       <div>
-        <strong>${idx === 0 ? '★ ' : ''}${w.label}</strong>
-        <div class="sub">Wind ${w.avgWind} mph (gusts ${w.maxGust}) • Rain ${w.maxRain}% • ${w.avgTemp}°F</div>
+        <div class="window-title">${idx === 0 ? '★ ' : ''}${w.label}</div>
+        <div class="sub">Gusts ${w.maxGust} mph • Rain ${w.maxRain}% • ${w.avgTemp}°F</div>
       </div>
-      <button onclick="pickWindowTime('${w.time24}')">Use Time →</button>
+      <button onclick="pickWindowTime('${w.time24}')">Pick</button>
     `;
     listEl.appendChild(row);
   });
@@ -1016,33 +1125,47 @@ function evaluateForecast() {
 function updateDiscAdvice(gust, rain) {
   const el = document.getElementById('discAdvice');
   let tip = '';
-  if (gust >= 18) tip = `Windy (${gust} mph gusts): Bag overstable drivers & heavy putters; keep nose down.`;
-  else if (gust >= 11) tip = `Breezy (${gust} mph gusts): Lean on stable fairways & midranges into headwinds.`;
-  else tip = `Calm (${gust} mph gusts): Green light for neutral/understable drivers and floaty putts.`;
-  if (rain >= 35) tip += ' Pack extra towels & baseline/grippy plastic.';
-  el.textContent = 'Disc Advice: ' + tip;
+  if (gust >= 18) tip = `Windy (${gust} mph gusts): Bag overstable drivers & heavy putters.`;
+  else if (gust >= 11) tip = `Breezy (${gust} mph gusts): Lean on stable fairways & midranges.`;
+  else tip = `Calm (${gust} mph gusts): Green light for neutral & understable discs.`;
+  if (rain >= 35) tip += ' Pack extra towels.';
+  el.textContent = 'Disc Tip: ' + tip;
 }
 
 function renderCharts(hours) {
   const windWrap = document.getElementById('windBars');
   const rainWrap = document.getElementById('rainBars');
+  const tempWrap = document.getElementById('tempBars');
   windWrap.innerHTML = '';
   rainWrap.innerHTML = '';
+  tempWrap.innerHTML = '';
+
   const maxG = Math.max(25, ...hours.map(h => h.gust));
+  const temps = hours.map(h => h.temp);
+  const minT = Math.min(...temps, 30);
+  const maxT = Math.max(...temps, 85);
+  const spanT = Math.max(10, maxT - minT);
 
   hours.forEach(h => {
     const hrLabel = h.date.toLocaleTimeString([], { hour: 'numeric' });
-    const wPct = Math.round((h.gust / maxG) * 64);
+
+    const wPct = Math.round((h.gust / maxG) * 72);
     const wCol = document.createElement('div');
     wCol.className = 'bar-col';
-    wCol.innerHTML = `<span class="bar-val">${h.gust}</span><div class="bar" style="height:${Math.max(4, wPct)}px;"></div><span>${hrLabel}</span>`;
+    wCol.innerHTML = `<span class="bar-val">${h.gust}</span><div class="bar" style="height:${Math.max(6, wPct)}px;"></div><span>${hrLabel}</span>`;
     windWrap.appendChild(wCol);
 
-    const rPct = Math.round((h.rainProb / 100) * 64);
+    const rPct = Math.round((h.rainProb / 100) * 72);
     const rCol = document.createElement('div');
     rCol.className = 'bar-col';
-    rCol.innerHTML = `<span class="bar-val">${h.rainProb}%</span><div class="bar" style="height:${Math.max(4, rPct)}px; background:#60a5fa;"></div><span>${hrLabel}</span>`;
+    rCol.innerHTML = `<span class="bar-val">${h.rainProb}%</span><div class="bar" style="height:${Math.max(6, rPct)}px; background:#60a5fa;"></div><span>${hrLabel}</span>`;
     rainWrap.appendChild(rCol);
+
+    const tPct = Math.round(((h.temp - minT) / spanT) * 64) + 8;
+    const tCol = document.createElement('div');
+    tCol.className = 'bar-col';
+    tCol.innerHTML = `<span class="bar-val">${h.temp}°</span><div class="bar" style="height:${Math.max(6, tPct)}px; background:#fb923c;"></div><span>${hrLabel}</span>`;
+    tempWrap.appendChild(tCol);
   });
 }
 
@@ -1058,6 +1181,10 @@ function pickWindowTime(time24) {
 function renderCrew() {
   const wrap = document.getElementById('crewPills');
   wrap.innerHTML = '';
+  if (crew.length === 0) {
+    wrap.innerHTML = '<span class="subtle">No saved names. Add a cardmate below.</span>';
+    return;
+  }
   crew.forEach((m, idx) => {
     const btn = document.createElement('button');
     btn.textContent = (m.active ? '✓ ' : '') + m.name;
@@ -1083,6 +1210,13 @@ function addCardmate() {
   renderSms();
 }
 
+function clearSavedNames() {
+  crew = [];
+  saveSettings();
+  renderCrew();
+  renderSms();
+}
+
 function renderSms() {
   const dateVal = document.getElementById('inviteDate').value;
   const timeVal = document.getElementById('inviteTime').value;
@@ -1093,20 +1227,24 @@ function renderSms() {
   const h12 = ((hh + 11) % 12) + 1;
   const niceTime = `${h12}:${pad2(mm)} ${ampm}`;
 
-  let msg = `Hey ${who} — Disc golf at ${selectedCourse.name} (${selectedDuration.label}) on ${dateVal} at ${niceTime}?`;
-  if (document.getElementById('includeNote').checked) {
-    msg += ` Note: ${selectedCourse.note}`;
-  }
+  const msg = `Hey ${who} — Disc golf at ${selectedCourse.name} (${selectedDuration.label}) on ${dateVal} at ${niceTime}?`;
   document.getElementById('smsPreview').value = msg;
-  document.getElementById('smsLaunch').href = 'sms:?&body=' + encodeURIComponent(msg);
+  const smsHref = 'sms:?&body=' + encodeURIComponent(msg);
+  document.getElementById('smsLaunch').href = smsHref;
+  document.getElementById('stickySmsLaunch').href = smsHref;
 }
 
 function copyInvite() {
   const txt = document.getElementById('smsPreview').value;
   navigator.clipboard.writeText(txt);
   const btn = document.getElementById('copyBtn');
+  const stickyBtn = document.getElementById('stickyCopyBtn');
   btn.textContent = 'Copied!';
-  setTimeout(() => btn.textContent = 'Copy Invite Text', 1600);
+  stickyBtn.textContent = 'Copied!';
+  setTimeout(() => {
+    btn.textContent = 'Copy Text';
+    stickyBtn.textContent = 'Copy Invite';
+  }, 1600);
 }
 
 init();
