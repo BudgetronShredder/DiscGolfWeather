@@ -225,6 +225,14 @@
   .stat-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .headline-row { display: flex; align-items: center; gap: 12px; }
   .section-label .ico { margin-right: 4px; }
+  .install-bar {
+    display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px;
+    border-radius: 14px; border: 1.5px solid var(--accent); background: var(--card);
+    font-weight: 700; font-size: 0.92rem;
+  }
+  .install-bar[hidden] { display: none; }
+  .install-bar button { min-height: 42px; padding: 6px 14px; }
+  .install-bar .install-x { min-width: 42px; padding: 6px; background: transparent; border-color: transparent; color: var(--subtle); }
   .test-flag {
     font-size: 0.72rem; font-weight: 900; letter-spacing: 0.06em; color: #fff;
     background: #9333ea; padding: 2px 8px; border-radius: 6px; vertical-align: middle;
@@ -259,6 +267,13 @@
       <button id="refreshBtn" onclick="loadCourseWeather(); buildNexradFrames();" title="Refresh" aria-label="Refresh">↻</button>
     </div>
   </header>
+
+  <div class="install-bar" id="installBar" hidden>
+    <span style="font-size:1.4rem;" aria-hidden="true">📲</span>
+    <span id="installText" style="flex:1;">Install DG Weather on your phone</span>
+    <button class="active" id="installBtn" onclick="doInstall()">Install</button>
+    <button class="install-x" onclick="dismissInstall()" aria-label="Hide this">✕</button>
+  </div>
 
   <div class="card edit-note">
     <strong>Edit layout:</strong> tap ▲ or ▼ to move a tile. Tap <strong>Done</strong> (top right) when finished.
@@ -581,6 +596,41 @@ function resetTileOrder() {
   saveSettings();
 }
 
+/* ---------- INSTALLBUTTON ---------- */
+// Android/Chrome: the phone tells us it can install -> show the Install button.
+// iPhone: Apple has no install button, so show a short how-to instead.
+// Hidden when already installed, or after tapping ✕ (remembered on this device).
+const INSTALL_HIDE_KEY = 'dgw_install_hidden';
+let installPrompt = null;
+const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIPhone = () => /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function showInstallBar(mode) {
+  if (isInstalled() || localStorage.getItem(INSTALL_HIDE_KEY)) return;
+  $('installBtn').hidden = mode !== 'android';
+  $('installText').innerHTML = mode === 'android'
+    ? 'Install DG Weather on your phone'
+    : 'iPhone: tap Share <span aria-hidden="true">⬆</span> then <b>Add to Home Screen</b>';
+  $('installBar').hidden = false;
+}
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installPrompt = e;
+  showInstallBar('android');
+});
+window.addEventListener('appinstalled', () => { $('installBar').hidden = true; installPrompt = null; });
+async function doInstall() {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  const choice = await installPrompt.userChoice;
+  installPrompt = null;
+  if (choice.outcome === 'accepted') $('installBar').hidden = true;
+}
+function dismissInstall() {
+  $('installBar').hidden = true;
+  try { localStorage.setItem(INSTALL_HIDE_KEY, '1'); } catch (e) {}
+}
+
 /* ---------- Start ---------- */
 function init() {
   loadSavedSettings();
@@ -591,6 +641,7 @@ function init() {
   renderCrew();
   initRadar();
   loadCourseWeather();
+  if (isIPhone()) showInstallBar('iphone');
   // INSTALL: offline helper (works only from a web address, not from a file on your PC)
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
