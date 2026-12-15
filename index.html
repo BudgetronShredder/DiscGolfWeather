@@ -182,6 +182,20 @@
   .bar { width: 100%; border-radius: 6px 6px 0 0; background: var(--accent); min-height: 6px; }
   .bar-col.in-best .bar { outline: 2px solid var(--go); outline-offset: 1px; }
   .bar-val { font-size: 0.78rem; color: var(--text); font-weight: 800; }
+  /* Rain % (area, left axis) + temperature (line, right axis) */
+  :root, [data-theme="dark"] { --rain: #3b82f6; --temp: #ea580c; }
+  [data-theme="light"] { --rain: #2563eb; --temp: #ea580c; }
+  .rt-wrap { position: relative; touch-action: pan-y; }
+  .rt-wrap svg { display: block; width: 100%; height: auto; font-family: inherit; }
+  .rt-wrap text { font-size: 11px; fill: var(--subtle); }
+  .rt-wrap .ax-rain { fill: var(--rain); font-weight: 700; }
+  .rt-wrap .ax-temp { fill: var(--temp); font-weight: 700; }
+  .rt-wrap .lbl-temp { font-size: 10px; font-weight: 800; fill: #fff; }  .rt-tip {
+    position: absolute; top: 0; pointer-events: none; white-space: nowrap; transform: translateX(-50%);
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 8px;
+    padding: 4px 8px; font-size: 0.8rem; font-weight: 700; color: var(--text);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  }
   .sliders { display: grid; grid-template-columns: 1fr; gap: 14px; }
   @media (min-width: 520px) { .sliders { grid-template-columns: 1fr 1fr; } }
   input[type="range"] { width: 100%; height: 32px; accent-color: var(--accent); }
@@ -371,13 +385,15 @@
       <details class="card" id="chartsDetails">
         <summary>Hourly Wind, Rain &amp; Temp Graphs</summary>
         <div class="details-body">
-          <div class="subtle" style="margin-bottom:6px;">Green outline = the best 3 hours.</div>
+          <div class="subtle" style="margin-bottom:6px;">Green = the best 3 hours. Tap the chart to see each hour.</div>
           <div class="section-label"><span class="ico small wind"></span>Wind Gusts (mph)</div>
           <div class="bars-wrap" id="windBars"></div>
-          <div class="section-label" style="margin-top:16px;"><span class="ico small rain"></span>Rain Chance (%)</div>
-          <div class="bars-wrap" id="rainBars"></div>
-          <div class="section-label" style="margin-top:16px;"><span class="ico small temp"></span>Temperature (°F)</div>
-          <div class="bars-wrap" id="tempBars"></div>
+          <div class="section-label" style="margin-top:16px;"><span class="ico small rain"></span>Rain Chance &amp; <span class="ico small temp"></span>Temperature</div>
+          <div class="subtle" style="display:flex;gap:14px;margin-bottom:4px;">
+            <span><span style="display:inline-block;width:14px;height:10px;background:var(--rain);opacity:.6;border-radius:2px;"></span> Rain % (left)</span>
+            <span><span style="display:inline-block;width:8px;height:12px;background:var(--temp);vertical-align:middle;border-radius:2px;"></span> Temp °F (right)</span>
+          </div>
+          <div class="rt-wrap" id="rainTempChart"></div>
         </div>
       </details>
     </section>
@@ -450,13 +466,13 @@ const DETAIL_IDS = ['radarDetails', 'chartsDetails', 'limitsDetails', 'smsDetail
 const COURSES = [
   { id: 'alton', name: 'Alton Baker', lat: 44.0556, lon: -123.0801 },
   { id: 'westmoreland', name: 'Westmoreland', lat: 44.0397, lon: -123.1156 },
-  { id: 'stewart', name: 'Stewart Pond', lat: 44.0419, lon: -123.1539 },
+  { id: 'stewart', name: 'Stewart Pond', lat: 44.0504, lon: -123.1548 },
   { id: 'dexter', name: 'Dexter Park', lat: 43.9182, lon: -122.8152 },
-  { id: 'clearwater', name: 'Clearwater', lat: 44.0457, lon: -122.9565 },
-  { id: 'campserene', name: 'Camp Serene', lat: 44.0518, lon: -123.4358 },
+  { id: 'clearwater', name: 'Clearwater', lat: 44.0264, lon: -122.9568 },
+  { id: 'campserene', name: 'Camp Serene', lat: 44.1426, lon: -123.4331 },
   { id: 'willamette', name: 'Willamette Park', lat: 44.5446, lon: -123.2530 },
   { id: 'adair', name: 'Adair Park', lat: 44.6754, lon: -123.2189 },
-  { id: 'cottage', name: 'Cottage Grove', lat: 43.7885, lon: -123.0588 }
+  { id: 'cottage', name: 'Cottage Grove', lat: 43.8117, lon: -123.0439 }
 ];
 
 let selectedCourse = COURSES[0];
@@ -642,6 +658,10 @@ function init() {
   initRadar();
   loadCourseWeather();
   if (isIPhone()) showInstallBar('iphone');
+  // redraw the rain/temp chart at its real width when the graphs box opens or the screen turns
+  const redraw = () => { if (weatherData && $('chartsDetails').open) evaluateForecast(); };
+  $('chartsDetails').addEventListener('toggle', redraw);
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(redraw, 200); });
   // INSTALL: offline helper (works only from a web address, not from a file on your PC)
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -775,7 +795,7 @@ function recenterRadar() {
 async function loadCourseWeather() {
   const syncEl = $('syncStatus');
   syncEl.textContent = `Updating ${selectedCourse.name}...`;
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${selectedCourse.lat}&longitude=${selectedCourse.lon}&hourly=temperature_2m,precipitation_probability,cloud_cover,wind_speed_10m,wind_gusts_10m&daily=sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FLos_Angeles&forecast_days=3`;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${selectedCourse.lat}&longitude=${selectedCourse.lon}&hourly=temperature_2m,precipitation_probability,cloud_cover,wind_speed_10m,wind_gusts_10m&daily=sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles&forecast_days=3`;
   const courseId = selectedCourse.id;
   try {
     const res = await fetch(url);
@@ -806,12 +826,17 @@ const FORECAST_KEY = 'dgw_forecast_v1';
 function saveForecast(courseId, data) {
   try {
     const all = JSON.parse(localStorage.getItem(FORECAST_KEY) || '{}');
-    all[courseId] = { savedAt: Date.now(), data };
+    const c = COURSES.find(x => x.id === courseId);
+    all[courseId] = { savedAt: Date.now(), at: `${c.lat},${c.lon}`, data };
     localStorage.setItem(FORECAST_KEY, JSON.stringify(all));
   } catch (e) {}
 }
 function loadSavedForecast(courseId) {
-  try { return JSON.parse(localStorage.getItem(FORECAST_KEY) || '{}')[courseId] || null; } catch (e) { return null; }
+  try {
+    const s = JSON.parse(localStorage.getItem(FORECAST_KEY) || '{}')[courseId];
+    const c = COURSES.find(x => x.id === courseId);
+    return s && s.at === `${c.lat},${c.lon}` ? s : null;   // course moved -> old forecast is for the wrong spot
+  } catch (e) { return null; }
 }
 const ymdLocal = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 
@@ -992,24 +1017,95 @@ function updateDiscAdvice(gust, rain) {
 
 function renderCharts(hours, best) {
   const maxG = Math.max(25, ...hours.map(x => x.gust));
-  const temps = hours.map(x => x.temp);
-  const minT = Math.min(...temps, 30), maxT = Math.max(...temps, 85);
-  const spanT = Math.max(10, maxT - minT);
   const bestStart = best ? best.start.getTime() : -1;
   const bestEnd = bestStart + ROUND_MINS * 60000;
-  const col = (val, px, color, label, inBest) =>
-    `<div class="bar-col${inBest ? ' in-best' : ''}"><span class="bar-val">${val}</span><div class="bar" style="height:${Math.max(6, px)}px;${color ? 'background:' + color : ''}"></div><span>${label}</span></div>`;
-  let w = '', r = '', t = '';
+  let w = '';
   hours.forEach(x => {
     const lbl = x.date.toLocaleTimeString([], { hour: 'numeric' });
     const inBest = x.date.getTime() >= bestStart && x.date.getTime() < bestEnd;
-    w += col(x.gust, Math.round((x.gust / maxG) * 72), '', lbl, inBest);
-    r += col(x.rainProb + '%', Math.round((x.rainProb / 100) * 72), '#60a5fa', lbl, inBest);
-    t += col(x.temp + '°', Math.round(((x.temp - minT) / spanT) * 64) + 8, '#fb923c', lbl, inBest);
+    w += `<div class="bar-col${inBest ? ' in-best' : ''}"><span class="bar-val">${x.gust}</span><div class="bar" style="height:${Math.max(6, Math.round((x.gust / maxG) * 72))}px;"></div><span>${lbl}</span></div>`;
   });
   $('windBars').innerHTML = w;
-  $('rainBars').innerHTML = r;
-  $('tempBars').innerHTML = t;
+  renderRainTemp(hours, bestStart);
+}
+
+// Two-axis chart: rain chance % as an area (left axis), temperature as a line (right axis).
+function renderRainTemp(hours, bestStart) {
+  const box = $('rainTempChart');
+  const n = hours.length;
+  if (n < 2) { box.innerHTML = '<div class="sub">Not enough daylight hours to chart.</div>'; return; }
+  // draw at the real on-screen width so text stays readable on phones
+  const W = Math.max(280, box.clientWidth || 600), H = 210, L = 38, R = 34, T = 14, B = 24, pw = W - L - R, ph = H - T - B;
+  const temps = hours.map(h => h.temp);
+  const lo = Math.floor((Math.min(...temps) - 2) / 5) * 5;
+  const span = Math.max(20, Math.ceil((Math.max(...temps) + 2 - lo) / 20) * 20);   // 4 even steps, multiples of 5
+  const step = pw / n, x = i => L + (i + 0.5) * step;   // each hour gets a slot; bars sit in its middle
+  const yR = v => T + (1 - v / 100) * ph;
+  const yT = v => T + (1 - (v - lo) / span) * ph;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rain chance and temperature by hour">`;
+  // best 3 hours band
+  const bi = hours.findIndex(h => h.date.getTime() === bestStart);
+  if (bi >= 0) {
+    const bx = L + bi * step, bw = Math.min(ROUND_HOURS, n - bi) * step;
+    s += `<rect x="${bx}" y="${T}" width="${bw}" height="${ph}" fill="var(--go)" opacity="0.12"/>`;
+    s += `<text x="${bx + bw / 2}" y="${T + 12}" text-anchor="middle" style="fill:var(--go);font-weight:700">Best</text>`;
+  }
+  // grid + both axes (4 steps)
+  for (let k = 0; k <= 4; k++) {
+    const y = T + (k * ph) / 4;
+    s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="var(--card-border)" stroke-width="1" opacity="0.6"/>`;
+    s += `<text class="ax-rain" x="${L - 6}" y="${y + 4}" text-anchor="end">${100 - k * 25}%</text>`;
+    s += `<text class="ax-temp" x="${W - R + 6}" y="${y + 4}">${lo + span - (k * span) / 4}°</text>`;
+  }
+  // hour labels (every 2nd hour so they fit on a phone)
+  hours.forEach((h, i) => {
+    if (i % 2) return;
+    s += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${h.date.toLocaleTimeString([], { hour: 'numeric' }).replace(':00', '').replace(' ', '').toLowerCase()}</text>`;
+  });
+  // temperature bars (behind), rain area + its top edge (in front, see-through)
+  const bw2 = Math.max(4, step * 0.55);
+  hours.forEach((h, i) => {
+    const y = yT(h.temp);
+    s += `<rect x="${x(i) - bw2 / 2}" y="${y}" width="${bw2}" height="${T + ph - y}" rx="2" fill="var(--temp)" opacity="0.9"/>`;
+  });
+  const rainPts = hours.map((h, i) => `${x(i)},${yR(h.rainProb)}`).join(' ');
+  s += `<polygon points="${x(0)},${yR(0)} ${rainPts} ${x(n - 1)},${yR(0)}" fill="var(--rain)" opacity="0.35"/>`;
+  s += `<polyline points="${rainPts}" fill="none" stroke="var(--rain)" stroke-width="2" stroke-linejoin="round"/>`;
+  // data labels: temp inside the top of each bar
+  hours.forEach((h, i) => {
+    s += `<text class="lbl-temp" x="${x(i)}" y="${yT(h.temp) + 11}" text-anchor="middle">${h.temp}</text>`;
+  });
+  // hover layer
+  s += `<line id="rtCross" y1="${T}" y2="${T + ph}" stroke="var(--subtle)" stroke-width="1" visibility="hidden"/>`;
+  s += `<circle id="rtDotR" r="4.5" fill="var(--rain)" stroke="var(--card)" stroke-width="2" visibility="hidden"/>`;
+  s += `<circle id="rtDotT" r="4.5" fill="var(--temp)" stroke="var(--card)" stroke-width="2" visibility="hidden"/>`;
+  s += `<rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent" id="rtHit"/></svg><div class="rt-tip" hidden></div>`;
+  box.innerHTML = s;
+
+  const svg = box.querySelector('svg'), tip = box.querySelector('.rt-tip');
+  const show = ev => {
+    const r = svg.getBoundingClientRect();
+    const sx = ((ev.clientX - r.left) / r.width) * W;
+    const i = Math.max(0, Math.min(n - 1, Math.floor((sx - L) / step)));
+    const h = hours[i], cx = x(i);
+    for (const [id, cy] of [['rtCross', null], ['rtDotR', yR(h.rainProb)], ['rtDotT', yT(h.temp)]]) {
+      const el = svg.getElementById(id);
+      el.setAttribute('visibility', 'visible');
+      if (cy === null) { el.setAttribute('x1', cx); el.setAttribute('x2', cx); }
+      else { el.setAttribute('cx', cx); el.setAttribute('cy', cy); }
+    }
+    tip.hidden = false;
+    tip.textContent = `${h.date.toLocaleTimeString([], { hour: 'numeric' })} • 💧 ${h.rainProb}% • 🌡 ${h.temp}°F`;
+    tip.style.left = Math.max(70, Math.min(r.width - 70, (cx / W) * r.width)) + 'px';
+  };
+  const hide = () => {
+    tip.hidden = true;
+    ['rtCross', 'rtDotR', 'rtDotT'].forEach(id => svg.getElementById(id).setAttribute('visibility', 'hidden'));
+  };
+  const hit = svg.getElementById('rtHit');
+  hit.addEventListener('pointermove', show);
+  hit.addEventListener('pointerdown', show);
+  hit.addEventListener('pointerleave', hide);
 }
 
 /* ---------- Text invite ---------- */
@@ -1052,23 +1148,14 @@ function clearSavedNames() {
   saveSettings(); renderCrew(); renderSms();
 }
 
-// WEATHERTEXT: weather + Go/No-Go for the 3 hours starting at the picked tee time.
+// WEATHERTEXT: weather for the 3 hours starting at the picked tee time.
 const ICON_EMOJI = { sun: '☀️', partly: '⛅', cloud: '☁️', rain: '🌧️', wind: '💨' };
-const VERDICT = { go: '✅ GO', warn: '⚠️ CAUTION', nogo: '⛔ NO-GO' };
-const shortTime = d => {
-  const t = new Date(d), h = t.getHours(), m = t.getMinutes();
-  return `${((h + 11) % 12) + 1}${m ? ':' + pad2(m) : ''} ${h >= 12 ? 'PM' : 'AM'}`;
-};
-const shortRange = w => `${shortTime(w.start)}–${shortTime(w.start.getTime() + ROUND_MINS * 60000)}`;
 function weatherLines(dateVal, hour) {
   const f = lastForecast;
   if (!f.best || dateVal !== f.date) return '';          // no forecast for that day
   const w = f.windows.find(x => x.start.getHours() === hour);
-  if (!w) return '\n(No 3-hour daylight forecast for that tee time.)';
-  let txt = `\n${ICON_EMOJI[w.icon]} ${w.avgTemp}°F • gusts ${w.maxGust} mph • rain ${w.maxRain}%`;
-  txt += `\n${VERDICT[rateWindow(w)]} — `;
-  txt += w === f.best ? `best 3 hours: ${shortRange(w)}` : `${shortRange(w)} (best is ${shortRange(f.best)})`;
-  return txt;
+  if (!w) return '';
+  return `\n${ICON_EMOJI[w.icon]} ${w.avgTemp}°F • 💨 ${w.maxGust} mph gusts • 💧 ${w.maxRain}% rain`;
 }
 
 // NICEDATE: "2026-12-15" -> "Tue Dec 15" (built by hand so every browser gives the same text)
@@ -1086,7 +1173,7 @@ function renderSms() {
   const who = names.length ? names.join(', ') : 'crew';
   const [hh, mm] = timeVal.split(':').map(Number);
   const niceTime = `${((hh + 11) % 12) + 1}:${pad2(mm)} ${hh >= 12 ? 'PM' : 'AM'}`;
-  let msg = `Hey ${who} — disc golf at ${selectedCourse.name} on ${niceDate(dateVal)} at ${niceTime}?`;
+  let msg = `🥏 Hey ${who} — disc golf?\n📍 ${selectedCourse.name}\n📅 ${niceDate(dateVal)} ⏰ ${niceTime}`;
   msg += weatherLines(dateVal, hh);
   $('smsPreview').value = msg;
   const smsHref = 'sms:?&body=' + encodeURIComponent(msg);
