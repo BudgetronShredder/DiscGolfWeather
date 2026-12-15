@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Willamette Valley Disc Golf Go / No-Go</title>
+<title>Willamette Disc Golf Weather</title>
 <meta name="theme-color" content="#0b1120">
 <!-- INSTALL: home-screen app (Android + iPhone) -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -137,18 +137,7 @@
   .edit-note { display: none; }
   body.editing .edit-note { display: block; }
 
-  .status-banner {
-    border-radius: 16px; padding: 16px; border: 2px solid var(--card-border);
-    display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px;
-  }
-  .status-banner.go { background: var(--go-bg); border-color: var(--go); }
-  .status-banner.warn { background: var(--warn-bg); border-color: var(--warn); }
-  .status-banner.nogo { background: var(--nogo-bg); border-color: var(--nogo); }
-  .status-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .badge { font-weight: 900; font-size: 0.98rem; padding: 5px 13px; border-radius: 999px; letter-spacing: 0.04em; }
-  .go .badge { background: var(--go); color: #fff; }
-  .warn .badge { background: var(--warn); color: #fff; }
-  .nogo .badge { background: var(--nogo); color: #fff; }
+  .day-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
   .day-toggle { display: flex; gap: 6px; }
   .day-toggle button { min-height: 40px; padding: 6px 13px; font-size: 0.9rem; }
   .headline { font-weight: 800; font-size: 1.12rem; color: var(--strong); }
@@ -157,14 +146,6 @@
   .stat-box { background: var(--inset); border: 1.5px solid var(--card-border); border-radius: 12px; padding: 11px 12px; }
   .stat-val { font-size: 1.2rem; font-weight: 900; margin-top: 3px; color: var(--strong); }
   .stat-note { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
-  .window-list { display: flex; flex-direction: column; gap: 9px; max-height: 290px; overflow-y: auto; padding-right: 4px; }
-  .window-item {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    background: var(--inset); border: 1.5px solid var(--card-border); border-radius: 12px; padding: 11px 12px; flex-shrink: 0;
-  }
-  .window-item.best { border-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
-  .window-title { font-size: 1.02rem; font-weight: 800; color: var(--strong); }
-  .window-item button { min-height: 44px; padding: 8px 14px; white-space: nowrap; }
   #radarMap { height: 310px; width: 100%; border-radius: 12px; border: 1.5px solid var(--card-border); background: #1e293b; z-index: 1; }
   .radar-tile-boost { filter: saturate(1.9) contrast(1.35) brightness(0.95); }
   .topo-tile-muted { filter: brightness(0.86) contrast(0.95) saturate(0.85); }
@@ -177,11 +158,6 @@
   }
   .radar-legend { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
   .legend-bar { height: 10px; width: 110px; border-radius: 5px; background: linear-gradient(90deg, #22c55e 0%, #eab308 45%, #f97316 75%, #dc2626 100%); }
-  .bars-wrap { display: flex; align-items: flex-end; gap: 8px; height: 108px; padding-top: 16px; overflow-x: auto; }
-  .bar-col { flex: 1; min-width: 40px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 0.8rem; color: var(--muted); }
-  .bar { width: 100%; border-radius: 6px 6px 0 0; background: var(--accent); min-height: 6px; }
-  .bar-col.in-best .bar { outline: 2px solid var(--go); outline-offset: 1px; }
-  .bar-val { font-size: 0.78rem; color: var(--text); font-weight: 800; }
   /* Rain % (area, left axis) + temperature (line, right axis) */
   :root, [data-theme="dark"] { --rain: #3b82f6; --temp: #ea580c; }
   [data-theme="light"] { --rain: #2563eb; --temp: #ea580c; }
@@ -190,14 +166,14 @@
   .rt-wrap text { font-size: 11px; fill: var(--subtle); }
   .rt-wrap .ax-rain { fill: var(--rain); font-weight: 700; }
   .rt-wrap .ax-temp { fill: var(--temp); font-weight: 700; }
+  .rt-wrap .lbl-gust { font-size: 10px; font-weight: 800; fill: var(--text); }
+  .rt-wrap .ax-gust { font-size: 10px; }
   .rt-wrap .lbl-temp { font-size: 10px; font-weight: 800; fill: #fff; }  .rt-tip {
     position: absolute; top: 0; pointer-events: none; white-space: nowrap; transform: translateX(-50%);
     background: var(--card); border: 1px solid var(--card-border); border-radius: 8px;
     padding: 4px 8px; font-size: 0.8rem; font-weight: 700; color: var(--text);
     box-shadow: 0 2px 6px rgba(0,0,0,0.25);
   }
-  .sliders { display: grid; grid-template-columns: 1fr; gap: 14px; }
-  @media (min-width: 520px) { .sliders { grid-template-columns: 1fr 1fr; } }
   input[type="range"] { width: 100%; height: 32px; accent-color: var(--accent); }
   .datetime-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
   .field-stack { display: flex; flex-direction: column; gap: 4px; }
@@ -233,11 +209,8 @@
   }
   .ico.sun { --i: 0; } .ico.partly { --i: 1; } .ico.cloud { --i: 2; } .ico.rain { --i: 3; }
   .ico.wind { --i: 4; } .ico.moon { --i: 5; } .ico.temp { --i: 6; } .ico.sunrise { --i: 7; } .ico.sunset { --i: 8; }
-  .ico.big { --s: 60px; }
   .ico.small { --s: 22px; }
-  .ico.row { --s: 34px; }
   .stat-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .headline-row { display: flex; align-items: center; gap: 12px; }
   .section-label .ico { margin-right: 4px; }
   .install-bar {
     display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px;
@@ -307,20 +280,11 @@
     </section>
 
     <section class="tile" data-tile="best" data-name="Best 3 hours">
-      <div class="status-banner go" id="statusBanner">
-        <div class="status-top">
-          <span class="badge" id="statusBadge">LOADING</span>
-          <div class="day-toggle">
-            <button class="active" id="day0Btn" onclick="setDayOffset(0)">Today</button>
-            <button id="day1Btn" onclick="setDayOffset(1)">Tomorrow</button>
-          </div>
-        </div>
-        <div class="headline-row">
-          <span class="ico big sun" id="statusIcon" role="img" aria-label="Weather"></span>
-          <div>
-            <div class="headline" id="statusHeadline">Finding the best 3 hours of daylight...</div>
-            <div class="sub" id="statusSub"></div>
-          </div>
+      <div class="day-row">
+        <div class="headline" id="statusHeadline">Finding the best 3 hours of daylight...</div>
+        <div class="day-toggle">
+          <button class="active" id="day0Btn" onclick="setDayOffset(0)">Today</button>
+          <button id="day1Btn" onclick="setDayOffset(1)">Tomorrow</button>
         </div>
       </div>
       <div class="stats-grid">
@@ -344,16 +308,6 @@
           <div class="stat-val" id="statSunset">--:--</div>
           <div class="stat-note" id="statLastTee">Last tee: --:--</div>
         </div>
-      </div>
-    </section>
-
-    <section class="tile" data-tile="windows" data-name="All 3-hour windows">
-      <div class="card">
-        <div class="row-between" style="margin-bottom:10px;">
-          <div class="section-label" style="margin:0;">All 3-Hour Windows (best first)</div>
-          <span class="subtle" id="windowCountNote"></span>
-        </div>
-        <div class="window-list" id="windowList"><div class="sub">Loading live hourly forecast...</div></div>
       </div>
     </section>
 
@@ -386,12 +340,11 @@
         <summary>Hourly Wind, Rain &amp; Temp Graphs</summary>
         <div class="details-body">
           <div class="subtle" style="margin-bottom:6px;">Green = the best 3 hours. Tap the chart to see each hour.</div>
-          <div class="section-label"><span class="ico small wind"></span>Wind Gusts (mph)</div>
-          <div class="bars-wrap" id="windBars"></div>
-          <div class="section-label" style="margin-top:16px;"><span class="ico small rain"></span>Rain Chance &amp; <span class="ico small temp"></span>Temperature</div>
-          <div class="subtle" style="display:flex;gap:14px;margin-bottom:4px;">
+          <div class="section-label"><span class="ico small rain"></span>Rain, <span class="ico small temp"></span>Temp &amp; <span class="ico small wind"></span>Gusts</div>
+          <div class="subtle" style="display:flex;flex-wrap:wrap;column-gap:14px;margin-bottom:4px;">
             <span><span style="display:inline-block;width:14px;height:10px;background:var(--rain);opacity:.6;border-radius:2px;"></span> Rain % (left)</span>
             <span><span style="display:inline-block;width:8px;height:12px;background:var(--temp);vertical-align:middle;border-radius:2px;"></span> Temp °F (right)</span>
+            <span><span style="display:inline-block;width:8px;height:12px;background:var(--muted);opacity:.6;vertical-align:middle;border-radius:2px;"></span> Gusts mph (bottom)</span>
           </div>
           <div class="rt-wrap" id="rainTempChart"></div>
         </div>
@@ -414,7 +367,7 @@
           </div>
           <div class="row-between" style="margin-bottom:8px;">
             <span class="sub" style="font-weight:700;">Cardmates (tap to turn on/off)</span>
-            <button type="button" class="danger-btn" onclick="clearSavedNames()">Clear Names</button>
+            <button type="button" class="danger-btn" id="clearNamesBtn" onclick="clearSavedNames()" hidden>Clear Names</button>
           </div>
           <div class="pill-row" id="crewPills" style="margin-bottom:10px;"></div>
           <div style="display:flex; gap:8px; margin-bottom:12px;">
@@ -427,26 +380,6 @@
       </details>
     </section>
 
-    <section class="tile" data-tile="limits" data-name="Wind & rain limits">
-      <details class="card" id="limitsDetails">
-        <summary>Go / No-Go Wind &amp; Rain Limits</summary>
-        <div class="details-body">
-          <div class="sliders">
-            <div>
-              <div class="row-between"><span class="sub">Max Gust Limit</span><strong id="gustLimitVal" style="font-size:1.05rem;">18 mph</strong></div>
-              <input type="range" id="gustLimit" min="8" max="35" value="18" oninput="updateLimits()">
-            </div>
-            <div>
-              <div class="row-between"><span class="sub">Max Rain Chance</span><strong id="rainLimitVal" style="font-size:1.05rem;">35%</strong></div>
-              <input type="range" id="rainLimit" min="10" max="90" step="5" value="35" oninput="updateLimits()">
-            </div>
-          </div>
-          <div style="margin-top:12px; text-align:right;">
-            <button onclick="resetSavedSettings()" class="danger-btn">Reset All Settings</button>
-          </div>
-        </div>
-      </details>
-    </section>
   </div>
 </div>
 
@@ -461,7 +394,7 @@
 const STORAGE_KEY = 'dg_weather_v9';
 const ROUND_MINS = 180;          // always find the best 3 hours
 const ROUND_HOURS = ROUND_MINS / 60;
-const DETAIL_IDS = ['radarDetails', 'chartsDetails', 'limitsDetails', 'smsDetails'];
+const DETAIL_IDS = ['radarDetails', 'chartsDetails', 'smsDetails'];
 
 const COURSES = [
   { id: 'alton', name: 'Alton Baker', lat: 44.0556, lon: -123.0801 },
@@ -496,8 +429,6 @@ function loadSavedSettings() {
     const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     const found = COURSES.find(c => c.id === s.courseId);
     if (found) selectedCourse = found;
-    if (typeof s.gustLimit === 'number') $('gustLimit').value = s.gustLimit;
-    if (typeof s.rainLimit === 'number') $('rainLimit').value = s.rainLimit;
     if (typeof s.radarOpacity === 'number') {
       radarOpacity = s.radarOpacity;
       $('radarOpacity').value = Math.round(radarOpacity * 100);
@@ -513,8 +444,6 @@ function loadSavedSettings() {
       });
     }
   } catch (e) {}
-  $('gustLimitVal').textContent = $('gustLimit').value + ' mph';
-  $('rainLimitVal').textContent = $('rainLimit').value + '%';
 }
 
 function saveSettings() {
@@ -523,8 +452,6 @@ function saveSettings() {
     DETAIL_IDS.forEach(id => { openSections[id] = $(id).open; });
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       courseId: selectedCourse.id,
-      gustLimit: Number($('gustLimit').value),
-      rainLimit: Number($('rainLimit').value),
       radarOpacity, crew, baseMapMode, openSections,
       theme: themeSaved ? theme : null,
       tileOrder: currentTileOrder()
@@ -534,11 +461,6 @@ function saveSettings() {
     clearTimeout(window._toastTimer);
     window._toastTimer = setTimeout(() => toast.classList.remove('show'), 1400);
   } catch (e) {}
-}
-
-function resetSavedSettings() {
-  localStorage.removeItem(STORAGE_KEY);
-  location.reload();
 }
 
 /* ---------- Light / dark theme ---------- */
@@ -607,7 +529,7 @@ function toggleEditLayout() {
   $('layoutBtn').classList.toggle('active', on);
 }
 function resetTileOrder() {
-  applyTileOrder(['course', 'best', 'windows', 'radar', 'charts', 'invite', 'limits']);
+  applyTileOrder(['course', 'best', 'radar', 'charts', 'invite']);
   refreshTileButtons();
   saveSettings();
 }
@@ -701,13 +623,6 @@ function setDayOffset(offset) {
   dayOffset = offset;
   $('day0Btn').classList.toggle('active', offset === 0);
   $('day1Btn').classList.toggle('active', offset === 1);
-  if (weatherData) evaluateForecast();
-}
-
-function updateLimits() {
-  $('gustLimitVal').textContent = $('gustLimit').value + ' mph';
-  $('rainLimitVal').textContent = $('rainLimit').value + '%';
-  saveSettings();
   if (weatherData) evaluateForecast();
 }
 
@@ -858,25 +773,9 @@ function conditionIcon(maxRain, maxGust, avgCloud) {
   if (avgCloud >= 30) return 'partly';
   return 'sun';
 }
-const ICON_WORDS = { sun: 'Sunny', partly: 'Partly cloudy', cloud: 'Cloudy', rain: 'Rain likely', wind: 'Windy', moon: 'Dark' };
-function setStatusIcon(name) {
-  const el = $('statusIcon');
-  el.className = 'ico big ' + name;
-  el.setAttribute('aria-label', ICON_WORDS[name]);
-}
-
-// Go / Caution / No-Go for one 3-hour window, using the limits sliders.
-function rateWindow(w) {
-  const gustLimit = Number($('gustLimit').value), rainLimit = Number($('rainLimit').value);
-  if (w.maxGust <= gustLimit && w.maxRain <= rainLimit) return 'go';
-  if (w.maxGust <= gustLimit + 6 && w.maxRain <= rainLimit + 20) return 'warn';
-  return 'nogo';
-}
 let lastForecast = { date: '', windows: [], best: null };
 
 function evaluateForecast() {
-  const gustLimit = Number($('gustLimit').value);
-  const rainLimit = Number($('rainLimit').value);
   // Find today's date in the forecast (a saved forecast may start on an earlier day)
   const dt = new Date(); dt.setDate(dt.getDate() + dayOffset);
   const targetDateStr = ymdLocal(dt);
@@ -884,12 +783,7 @@ function evaluateForecast() {
   $('inviteDate').value = targetDateStr;
   if (di < 0) {
     lastForecast = { date: targetDateStr, windows: [], best: null };
-    $('statusBanner').className = 'status-banner nogo';
-    $('statusBadge').textContent = 'NO DATA';
-    setStatusIcon('cloud');
-    $('statusHeadline').textContent = 'The saved forecast is too old for this day.';
-    $('statusSub').textContent = 'Get signal and tap ↻ to update.';
-    $('windowList').innerHTML = '<div class="sub">No forecast for this day yet.</div>';
+    $('statusHeadline').textContent = 'Saved forecast is too old. Get signal and tap ↻.';
     renderSms();
     return;
   }
@@ -946,17 +840,10 @@ function evaluateForecast() {
   lastForecast = { date: targetDateStr, windows, best };
   renderCharts(dayHours, best);
 
-  $('windowCountNote').textContent = `${windows.length} choices`;
-  const listEl = $('windowList'), banner = $('statusBanner'), badge = $('statusBadge');
-  const headline = $('statusHeadline'), sub = $('statusSub');
+  const headline = $('statusHeadline');
 
   if (!best) {
-    banner.className = 'status-banner nogo';
-    badge.textContent = 'NO-GO • DARK';
-    setStatusIcon('moon');
-    headline.textContent = 'Not enough daylight left for 3 hours.';
-    sub.textContent = 'Tap Tomorrow above.';
-    listEl.innerHTML = '<div class="sub">No 3-hour daylight window is left today.</div>';
+    headline.textContent = 'Not enough daylight left today. Tap Tomorrow.';
     $('statWind').textContent = '-- mph';
     $('statRainTemp').textContent = '--% • --°';
     $('statRainSub').textContent = 'Best window';
@@ -969,38 +856,8 @@ function evaluateForecast() {
   $('statRainTemp').textContent = `${best.maxRain}% • ${best.avgTemp}°F`;
   $('statRainSub').textContent = best.label;
 
-  setStatusIcon(best.icon);
-  const rating = rateWindow(best);
-  if (rating === 'go') {
-    banner.className = 'status-banner go';
-    badge.textContent = 'GREEN • GO';
-    headline.textContent = `Best 3 hours: ${best.label}`;
-    sub.textContent = `Gusts up to ${best.maxGust} mph • Rain chance ${best.maxRain}% • ${best.avgTemp}°F`;
-  } else if (rating === 'warn') {
-    banner.className = 'status-banner warn';
-    badge.textContent = 'YELLOW • CAUTION';
-    headline.textContent = `Playable: ${best.label}`;
-    sub.textContent = `Gusts ${best.maxGust} mph (limit ${gustLimit}) • Rain ${best.maxRain}% (limit ${rainLimit}%)`;
-  } else {
-    banner.className = 'status-banner nogo';
-    badge.textContent = 'RED • NO-GO';
-    headline.textContent = `Rough weather (best is ${best.label})`;
-    // FIX: old text always said "check Dexter", even when Dexter was the course shown
-    sub.textContent = `Gusts ${best.maxGust} mph • Rain ${best.maxRain}% — try Tomorrow or another course.`;
-  }
+  headline.innerHTML = `Best 3 hours @ ${selectedCourse.name}: <span style="white-space:nowrap">${best.label}</span>`;   // course names are our own list, safe as HTML
   updateDiscAdvice(best.maxGust, best.maxRain);
-
-  listEl.innerHTML = '';
-  windows.forEach((w, idx) => {
-    const row = document.createElement('div');
-    row.className = 'window-item' + (idx === 0 ? ' best' : '');
-    row.innerHTML = `<span class="ico row ${w.icon}" role="img" aria-label="${ICON_WORDS[w.icon]}"></span><div style="flex:1;">
-        <div class="window-title">${idx === 0 ? '★ ' : ''}${w.label}</div>
-        <div class="sub">Gusts ${w.maxGust} mph • Rain ${w.maxRain}% • ${w.avgTemp}°F</div>
-      </div>
-      <button onclick="pickWindowTime('${w.time24}')">Pick</button>`;
-    listEl.appendChild(row);
-  });
 
   if (!$('inviteTime').dataset.userSet) $('inviteTime').value = best.time24;
   renderSms();
@@ -1016,28 +873,19 @@ function updateDiscAdvice(gust, rain) {
 }
 
 function renderCharts(hours, best) {
-  const maxG = Math.max(25, ...hours.map(x => x.gust));
-  const bestStart = best ? best.start.getTime() : -1;
-  const bestEnd = bestStart + ROUND_MINS * 60000;
-  let w = '';
-  hours.forEach(x => {
-    const lbl = x.date.toLocaleTimeString([], { hour: 'numeric' });
-    const inBest = x.date.getTime() >= bestStart && x.date.getTime() < bestEnd;
-    w += `<div class="bar-col${inBest ? ' in-best' : ''}"><span class="bar-val">${x.gust}</span><div class="bar" style="height:${Math.max(6, Math.round((x.gust / maxG) * 72))}px;"></div><span>${lbl}</span></div>`;
-  });
-  $('windBars').innerHTML = w;
-  renderRainTemp(hours, bestStart);
+  renderRainTemp(hours, best ? best.start.getTime() : -1);
 }
 
-// Two-axis chart: rain chance % as an area (left axis), temperature as a line (right axis).
+// One chart: rain % area (left axis), temp bars (right axis), gust strip underneath on the same hour columns.
 function renderRainTemp(hours, bestStart) {
   const box = $('rainTempChart');
   const n = hours.length;
   if (n < 2) { box.innerHTML = '<div class="sub">Not enough daylight hours to chart.</div>'; return; }
   // draw at the real on-screen width so text stays readable on phones
-  const W = Math.max(280, box.clientWidth || 600), H = 210, L = 38, R = 34, T = 14, B = 24, pw = W - L - R, ph = H - T - B;
+  const W = Math.max(280, box.clientWidth || 600), H = 258, L = 38, R = 34, T = 14, B = 24, G = 48, pw = W - L - R, ph = H - T - B - G;
+  const gTop = T + ph + 8, gBase = gTop + G - 8, maxG = Math.max(25, ...hours.map(h => h.gust));
   const temps = hours.map(h => h.temp);
-  const lo = Math.floor((Math.min(...temps) - 2) / 5) * 5;
+  const lo = Math.min(0, Math.floor((Math.min(...temps) - 2) / 5) * 5);   // bars start at 0°F (lower only if it is below zero)
   const span = Math.max(20, Math.ceil((Math.max(...temps) + 2 - lo) / 20) * 20);   // 4 even steps, multiples of 5
   const step = pw / n, x = i => L + (i + 0.5) * step;   // each hour gets a slot; bars sit in its middle
   const yR = v => T + (1 - v / 100) * ph;
@@ -1047,7 +895,7 @@ function renderRainTemp(hours, bestStart) {
   const bi = hours.findIndex(h => h.date.getTime() === bestStart);
   if (bi >= 0) {
     const bx = L + bi * step, bw = Math.min(ROUND_HOURS, n - bi) * step;
-    s += `<rect x="${bx}" y="${T}" width="${bw}" height="${ph}" fill="var(--go)" opacity="0.12"/>`;
+    s += `<rect x="${bx}" y="${T}" width="${bw}" height="${gBase - T}" fill="var(--go)" opacity="0.12"/>`;
     s += `<text x="${bx + bw / 2}" y="${T + 12}" text-anchor="middle" style="fill:var(--go);font-weight:700">Best</text>`;
   }
   // grid + both axes (4 steps)
@@ -1075,11 +923,19 @@ function renderRainTemp(hours, bestStart) {
   hours.forEach((h, i) => {
     s += `<text class="lbl-temp" x="${x(i)}" y="${yT(h.temp) + 11}" text-anchor="middle">${h.temp}</text>`;
   });
+  // gust strip: same columns as above, numbers in text color
+  s += `<text class="ax-gust" x="${L - 6}" y="${gBase - 2}" text-anchor="end">mph</text>`;
+  s += `<line x1="${L}" x2="${W - R}" y1="${gBase}" y2="${gBase}" stroke="var(--card-border)" stroke-width="1"/>`;
+  hours.forEach((h, i) => {
+    const gh = Math.max(2, (h.gust / maxG) * (G - 22));
+    s += `<rect x="${x(i) - bw2 / 2}" y="${gBase - gh}" width="${bw2}" height="${gh}" rx="2" fill="var(--muted)" opacity="0.6"/>`;
+    s += `<text class="lbl-gust" x="${x(i)}" y="${gBase - gh - 3}" text-anchor="middle">${h.gust}</text>`;
+  });
   // hover layer
-  s += `<line id="rtCross" y1="${T}" y2="${T + ph}" stroke="var(--subtle)" stroke-width="1" visibility="hidden"/>`;
+  s += `<line id="rtCross" y1="${T}" y2="${gBase}" stroke="var(--subtle)" stroke-width="1" visibility="hidden"/>`;
   s += `<circle id="rtDotR" r="4.5" fill="var(--rain)" stroke="var(--card)" stroke-width="2" visibility="hidden"/>`;
   s += `<circle id="rtDotT" r="4.5" fill="var(--temp)" stroke="var(--card)" stroke-width="2" visibility="hidden"/>`;
-  s += `<rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent" id="rtHit"/></svg><div class="rt-tip" hidden></div>`;
+  s += `<rect x="${L}" y="${T}" width="${pw}" height="${gBase - T}" fill="transparent" id="rtHit"/></svg><div class="rt-tip" hidden></div>`;
   box.innerHTML = s;
 
   const svg = box.querySelector('svg'), tip = box.querySelector('.rt-tip');
@@ -1095,7 +951,7 @@ function renderRainTemp(hours, bestStart) {
       else { el.setAttribute('cx', cx); el.setAttribute('cy', cy); }
     }
     tip.hidden = false;
-    tip.textContent = `${h.date.toLocaleTimeString([], { hour: 'numeric' })} • 💧 ${h.rainProb}% • 🌡 ${h.temp}°F`;
+    tip.textContent = `${h.date.toLocaleTimeString([], { hour: 'numeric' })} • 💧 ${h.rainProb}% • 🌡 ${h.temp}°F • 💨 ${h.gust}`;
     tip.style.left = Math.max(70, Math.min(r.width - 70, (cx / W) * r.width)) + 'px';
   };
   const hide = () => {
@@ -1109,18 +965,10 @@ function renderRainTemp(hours, bestStart) {
 }
 
 /* ---------- Text invite ---------- */
-function pickWindowTime(time24) {
-  const el = $('inviteTime');
-  el.value = time24;
-  el.dataset.userSet = 'true';
-  $('smsDetails').open = true;
-  renderSms();
-  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-
 function renderCrew() {
   const wrap = $('crewPills');
   wrap.innerHTML = '';
+  $('clearNamesBtn').hidden = !crew.length;
   if (!crew.length) {
     wrap.innerHTML = '<span class="subtle">No names yet. Add a cardmate below. Names stay on this device only.</span>';
     return;
