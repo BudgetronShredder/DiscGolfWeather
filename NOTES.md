@@ -2,20 +2,22 @@
 
 Read this first each session.
 
-## Status (15 Dec 2026)
-- Live: GitHub Pages from repo `BudgetronShredder/DiscGolfWeather`, branch main. Last live commit 571d033 (course list tap fix).
+## Status (16 Dec 2026)
+- Live: GitHub Pages from repo `BudgetronShredder/DiscGolfWeather`, branch main. Last ship: Best 3 hours line (16 Dec 2026).
 - Test copy: build in `test.html`, never `index.html`, until SHIP IT. test.html = index.html except the "(TEST)" title and TEST flag.
 - No version number in the app.
 
 ## Only in test (test.html)
 - Nothing.
 
+## Shipped
+- Best 3 hours button (shipped 16 Dec 2026): line under the icon row, "⭐ Best 8a–11a • 8% rain • 12 mph gusts". Tap sets tee time. `renderBestWindow()`, old score from 9546ed9 plus double cold cost under 40°F (grilled 16 Dec 2026: always says "Best", 3 hours everywhere, no chart shading, invite gets the time only). Says "Not enough daylight left for 3 hours" late in the day.
+
 ## Waiting on you
-- Pick from the IDEAS list (15 Dec 2026): best-time line, past rain, feels-like in invite, gust warning for tee time.
-- Install text in `manifest.webmanifest` still says "Best 3 hours to play", but the one-card redesign (e9b4d1a) removed that feature. Fix the text or bring the feature back.
+- Pick from the IDEAS list (16 Dec 2026): best time as default tee time, past rain, gust warning for tee time, feels-like in invite.
 
 ## What the app does (all in index.html)
-- One card per course: icon row (next 2 hours, temp, gusts, rain, sunrise, sunset), rain countdown, last tee time (sunset minus 3 hours), radar link.
+- One card per course: icon row (next 2 hours, temp, gusts, rain, sunrise, sunset), best 3 hours line (tap sets tee time), rain countdown, last tee time (sunset minus 3 hours), radar link.
 - Course dropdown: 9 courses near Eugene/Springfield/Corvallis, pin favorites.
 - One chart: rain % area, temp bars, gust strip. Tap an hour to set tee time.
 - Text invite: date, time, cardmate names, Copy Invite / Send Text (sticky bar).
