@@ -3,7 +3,7 @@
 Read this first each session.
 
 ## Status (16 Dec 2026)
-- Live: GitHub Pages from repo `BudgetronShredder/DiscGolfWeather`, branch main. Last ship: v1.1, checks.html loads a fresh copy (16 Dec 2026).
+- Live: GitHub Pages from repo `BudgetronShredder/DiscGolfWeather`, branch main. Last ship: v1.2, Share button + "Dry from" line (16 Dec 2026).
 - Test copy: build in `test.html`, never `index.html`, until SHIP IT.
 - SHIP IT rule (16 Dec 2026): run checks.html on the local server before every ship; any red check stops the ship. After pushing, run checks.html?page=index.html on the live site. test.html = index.html except the "(TEST)" title and TEST flag.
 - Version: shown next to the title (`<span class="ver">v1.0</span>` in the h1). Starts at v1.0 (first ship with it). Add 0.1 on every SHIP IT (v1.1, v1.2...), in test.html before copying.
@@ -15,6 +15,8 @@ Read this first each session.
 - Review item 3 not done: switching apps clears the picked chart hour (one extra tap).
 
 ## Shipped
+- Share button (shipped in v1.2, 16 Dec 2026): on phones with a share menu (`navigator.share`, e.g. Android Chrome) "Send Text" becomes "Share" and opens the phone's share menu with the invite. Other browsers (Firefox desktop, Claude's browser) keep Send Text. The Share path is NOT tested: Claude's browser has no share menu; check on a real phone.
+- "Dry from" (shipped in v1.2, 16 Dec 2026): when it rains for the whole 2-hour forecast, the countdown line shows "☀ Dry from 2p" (first hour under 20% rain; adds the weekday if not today). Rain ending within 2 hours adds nothing (the icon row says it). 2 new checks: checks.html now has 16.
 - checks.html (shipped in v1.1, 16 Dec 2026): the frame address gets `?fresh=<time>` so the live check never tests a stale cached copy right after a ship (GitHub caches ~10 min).
 - v1.0 next to the title (shipped 16 Dec 2026). In test it wraps under the TEST label; live (no label) it fits on one line at 360 and 375 wide.
 - Invite ends with the live app link (shipped 16 Dec 2026): "🌦️ https://budgetronshredder.github.io/DiscGolfWeather/". checks.html now has 14 checks (link check added).
@@ -29,7 +31,8 @@ Read this first each session.
 - Best 3 hours button (shipped 16 Dec 2026): line under the icon row, "⭐ Best 8a–11a • 8% rain • 12 mph gusts". Tap sets tee time. `renderBestWindow()`, old score from 9546ed9 plus double cold cost under 40°F (grilled 16 Dec 2026: always says "Best", 3 hours everywhere, no chart shading, invite gets the time only). Says "Not enough daylight left for 3 hours" late in the day.
 
 ## Waiting on you
-- Pick from the IDEAS list (16 Dec 2026): best time as default tee time, past rain, gust warning for tee time, feels-like in invite.
+- Optional: airplane-mode check on a real phone (offline mode can't be tested in Claude's browser).
+- Ideas not picked yet (16 Dec 2026): keep picked chart hour, icy tee pad warning, gust warning for tee time, past rain, feels-like in invite.
 
 ## What the app does (all in index.html)
 - One card per course: icon row (next 2 hours, temp, gusts, rain, sunrise, sunset), best 3 hours line (tap sets tee time), rain countdown, last tee time (sunset minus 3 hours), radar link.

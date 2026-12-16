@@ -257,7 +257,7 @@
 <div class="container">
   <header>
     <div>
-      <h1>Willamette Disc Golf <span class="ver">v1.1</span></h1>
+      <h1>Willamette Disc Golf <span class="ver">v1.2</span></h1>
       <div class="subtle" id="syncStatus">Loading live weather...</div>
     </div>
     <div class="head-btns">
@@ -484,6 +484,11 @@ function init() {
     else if (weatherData) evaluateForecast();
   });
   if (isIPhone()) showInstallBar('iphone');
+  if (navigator.share) {   // phones with a share menu (Discord, Messenger, texts...): Share replaces Send Text
+    const a = $('stickySmsLaunch');
+    a.textContent = 'Share';
+    a.onclick = e => { e.preventDefault(); navigator.share({ text: $('smsPreview').value }).catch(() => {}); };
+  }
   // redraw the rain/temp chart at its real width when the graphs box opens or the screen turns
   const redraw = () => { if (weatherData && $('chartsDetails').open) evaluateForecast(); };
   $('chartsDetails').addEventListener('toggle', redraw);
@@ -662,29 +667,36 @@ function renderNowcast() {
   if (first < 0) put(isDay ? 'sun' : 'moon', 'Dry', 'next 2 h', 'Dry for the next 2 hours');
   else if (first === 0) put(icon, kind, dry > 0 ? 'till ' + shortTime(new Date(m.time[dry])) : 'now', dry > 0 ? `${kind} now, easing about ${fmtTime(new Date(m.time[dry]))}` : `${kind} now`);
   else put(icon, kind, 'at ' + shortTime(new Date(m.time[first])), `${kind} likely from about ${fmtTime(new Date(m.time[first]))}`);
-  setNextRain(first > 0 ? new Date(m.time[first]) : null, first === 0, new Date(new Date(m.time[m.time.length - 1]).getTime() + 15 * 60000));
+  setNextRain(first > 0 ? new Date(m.time[first]) : null, first === 0, new Date(new Date(m.time[m.time.length - 1]).getTime() + 15 * 60000), first === 0 && dry < 0);
 }
 
 // COUNTDOWN: time until the next rain. 15-minute forecast first (next 2 h), then the first hour at 30%+ chance.
-let nextRain = { at: null, now: false };
-function setNextRain(at, now, searchFrom) {
-  if (!at && !now) {
+// wetAll: raining for the whole 2-hour forecast, so look for the first hour under 20% instead ("Dry from").
+let nextRain = { at: null, now: false, dryAt: null };
+function setNextRain(at, now, searchFrom, wetAll) {
+  let dryAt = null;
+  if ((!at && !now) || wetAll) {
     const h = weatherData.hourly, from = (searchFrom || new Date()).getTime();
     for (let i = 0; i < h.time.length; i++) {
       const t = new Date(h.time[i]).getTime();
       if (t + 3600000 <= from) continue;                       // hour already over (or covered by the 15-min forecast)
-      if ((h.precipitation_probability[i] ?? 0) >= 30) { at = new Date(Math.max(t, from)); break; }
+      const p = h.precipitation_probability[i] ?? 0;
+      if (wetAll ? p < 20 : p >= 30) { const hit = new Date(Math.max(t, from)); if (wetAll) dryAt = hit; else at = hit; break; }
     }
   }
-  nextRain = { at, now };
+  nextRain = { at, now, dryAt };
   renderCountdown();
 }
 function renderCountdown() {
   const el = $('rainCountdown');
   if (!el) return;
-  const { at, now } = nextRain;
+  const { at, now, dryAt } = nextRain;
   let txt;
-  if (now) { el.textContent = ''; return; }   // the line above already says it is raining now
+  if (now) {   // the icon row already says it is raining now; add when it should stop, if that's past the next 2 hours
+    const day = dryAt && ymdLocal(dryAt) !== ymdLocal(new Date()) ? dryAt.toLocaleDateString([], { weekday: 'short' }) + ' ' : '';
+    el.textContent = dryAt ? `☀ Dry from ${day}${shortTime(dryAt)}` : '';
+    return;
+  }
   else if (!at) txt = 'No rain in the 7-day forecast';
   else {
     const mins = Math.round((at.getTime() - Date.now()) / 60000);

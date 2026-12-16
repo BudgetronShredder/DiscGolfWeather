@@ -109,6 +109,15 @@ function run() {
   check('Words: 00:30 reads "12:30 AM"', sms('00:30').includes('12:30 AM'), sms('00:30').split('\n')[2]);
   check('Invite: ends with the live app link', sms('10:00').trim().endsWith('https://budgetronshredder.github.io/DiscGolfWeather/'), sms('10:00').split('\n').pop());
 
+  // ---- Rain countdown ----
+  E('weatherData = ' + JSON.stringify(fakeWeather()));   // rain 80% 11 AM-2 PM, 20% after, 5% before 11 AM
+  w.setNextRain(null, true, at(1, '11:00'), true);       // raining for the whole next 2 hours
+  const dryDay = new Date(dayFrom(2) + 'T00:00').toLocaleDateString([], { weekday: 'short' });
+  const cd = $('rainCountdown').textContent;
+  check('Countdown: raining all 2 hours says when it turns dry (first hour under 20%)', cd.startsWith('☀ Dry from ' + dryDay), cd);
+  w.setNextRain(null, true, at(1, '11:00'), false);      // rain stops within the 2 hours: icon row says it, so no line
+  check('Countdown: rain ending within 2 hours adds no extra line', $('rainCountdown').textContent === '', $('rainCountdown').textContent);
+
   reset();
   const fails = results.filter(r => !r.ok).length;
   const s = document.getElementById('summary');
