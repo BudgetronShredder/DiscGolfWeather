@@ -3,14 +3,19 @@
 Read this first each session.
 
 ## Status (16 Dec 2026)
-- Live: GitHub Pages from repo `BudgetronShredder/DiscGolfWeather`, branch main. Last ship: Best 3 hours line (16 Dec 2026).
+- Live: GitHub Pages from repo `BudgetronShredder/DiscGolfWeather`, branch main. Last ship: midnight fix (16 Dec 2026).
 - Test copy: build in `test.html`, never `index.html`, until SHIP IT. test.html = index.html except the "(TEST)" title and TEST flag.
 - No version number in the app.
 
 ## Only in test (test.html)
 - Nothing.
 
+## Small things seen (LOOK 16 Dec 2026, not fixed)
+- "✓ Saved" toast covers the title on phone for a moment.
+- Invite tee time defaults to next hour / 10 AM, not the best-time start (IDEAS 1, passed on).
+
 ## Shipped
+- Midnight fix (shipped 16 Dec 2026): after sunset the app auto-shows tomorrow; if left open past midnight, ↻ or a course switch jumped one more day (showed Thu on Wed). `autoTomorrow` now holds the date it switched; `evaluateForecast()` goes back to today when the date changes. Found by LOOK.
 - Best 3 hours button (shipped 16 Dec 2026): line under the icon row, "⭐ Best 8a–11a • 8% rain • 12 mph gusts". Tap sets tee time. `renderBestWindow()`, old score from 9546ed9 plus double cold cost under 40°F (grilled 16 Dec 2026: always says "Best", 3 hours everywhere, no chart shading, invite gets the time only). Says "Not enough daylight left for 3 hours" late in the day.
 
 ## Waiting on you

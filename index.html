@@ -539,7 +539,7 @@ function renderCourseButtons() {
   $('mapsLink').href = `https://www.google.com/maps/search/?api=1&query=${selectedCourse.lat},${selectedCourse.lon}`;
 }
 
-let dayPicked = false, autoTomorrow = false;   // dayPicked: user tapped a day button, so never auto-switch
+let dayPicked = false, autoTomorrow = false;   // dayPicked: user tapped a day button, so never auto-switch; autoTomorrow: date it switched, or false
 function setDayOffset(offset, byUser) {
   if (byUser) dayPicked = true;
   dayOffset = offset;
@@ -690,6 +690,8 @@ function renderCountdown() {
 }
 
 function evaluateForecast() {
+  // Last night's auto "tomorrow" is today once midnight passes: go back to today
+  if (autoTomorrow && autoTomorrow !== ymdLocal(new Date())) { autoTomorrow = false; dayOffset = 0; }
   renderNowcast();
   renderDayTiles();
   // Find today's date in the forecast (a saved forecast may start on an earlier day)
@@ -711,7 +713,7 @@ function evaluateForecast() {
   $('statSunrise').textContent = shortTime(sunrise);
   $('statSunset').textContent = shortTime(sunset);
   $('statLastTee').textContent = `⛳ Last tee ${fmtTime(lastTee)}`;
-  if (dayOffset === 0 && !dayPicked && Date.now() >= sunset.getTime()) { autoTomorrow = true; setDayOffset(1); return; }
+  if (dayOffset === 0 && !dayPicked && Date.now() >= sunset.getTime()) { autoTomorrow = ymdLocal(new Date()); setDayOffset(1); return; }
 
   const h = weatherData.hourly;
   const dayHours = [];
