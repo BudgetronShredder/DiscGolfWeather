@@ -236,6 +236,7 @@
     font-size: 0.72rem; font-weight: 900; letter-spacing: 0.06em; color: #fff;
     background: #9333ea; padding: 2px 8px; border-radius: 6px; vertical-align: middle;
   }
+  .ver { font-size: 0.72rem; font-weight: 600; color: var(--subtle); vertical-align: middle; }
   .bottom-bar {
     position: fixed; bottom: 0; left: 0; right: 0; background: var(--bar-bg);
     backdrop-filter: blur(10px); border-top: 1.5px solid var(--card-border);
@@ -256,7 +257,7 @@
 <div class="container">
   <header>
     <div>
-      <h1>Willamette Disc Golf</h1>
+      <h1>Willamette Disc Golf <span class="ver">v1.0</span></h1>
       <div class="subtle" id="syncStatus">Loading live weather...</div>
     </div>
     <div class="head-btns">
@@ -960,6 +961,7 @@ function renderSms() {
   const niceTime = `${((hh + 11) % 12) + 1}:${pad2(mm)} ${hh >= 12 ? 'PM' : 'AM'}`;
   let msg = `🥏 Hey ${who} — disc golf?\n📍 ${selectedCourse.name}\n📅 ${niceDate(dateVal)} ⏰ ${niceTime}`;
   msg += weatherLines(dateVal, hh);
+  msg += '\n🌦️ https://budgetronshredder.github.io/DiscGolfWeather/';   // live app link, even when testing
   $('smsPreview').value = msg;
   const smsHref = 'sms:?&body=' + encodeURIComponent(msg);
   $('stickySmsLaunch').href = smsHref;

@@ -107,6 +107,7 @@ function run() {
   const sms = t => { time.value = t; w.renderSms(); return $('smsPreview').value; };
   check('Words: 13:00 reads "1:00 PM"', sms('13:00').includes('1:00 PM'), sms('13:00').split('\n')[2]);
   check('Words: 00:30 reads "12:30 AM"', sms('00:30').includes('12:30 AM'), sms('00:30').split('\n')[2]);
+  check('Invite: ends with the live app link', sms('10:00').trim().endsWith('https://budgetronshredder.github.io/DiscGolfWeather/'), sms('10:00').split('\n').pop());
 
   reset();
   const fails = results.filter(r => !r.ok).length;
