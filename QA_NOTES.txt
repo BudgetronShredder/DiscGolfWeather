@@ -1,0 +1,35 @@
+DG WEATHER PLAYTEST LIST
+Tick each one on your phone. Anything wrong: type BUG and what happened.
+
+LOADING
+[ ] Page opens and the top says "<course> • Live <time>"
+[ ] Refresh button (↻) reloads the weather
+[ ] Airplane mode + reload: shows "No signal • Saved ..." and the old forecast
+
+COURSES
+[ ] Course dropdown opens; tapping a course name selects it (does not pin it)
+[ ] Pin button pins a course; pins are still there after reload
+[ ] Directions link opens the right spot in Maps
+
+THE CARD
+[ ] Icon row shows temp, feels-like, gusts, rain %, sunrise, sunset
+[ ] Rain countdown and "Last tee" time show
+[ ] After sunset it says "After dark: showing tomorrow"
+[ ] Disc tip matches the wind (calm / breezy / windy)
+[ ] Open radar link works
+
+CHART
+[ ] Chart shows rain, temp and gusts for daylight hours
+[ ] Tapping an hour shows its numbers and sets the tee time
+
+TEXT INVITE
+[ ] Add a cardmate name; it stays after reload
+[ ] Clear Names removes them
+[ ] Invite text shows the date, tee time and weather
+[ ] Copy Invite copies; Send Text opens the texting app with the message
+
+OTHER
+[ ] Week list shows the coming days
+[ ] Light/dark button switches and is remembered
+[ ] Install bar: Android shows an Install button; iPhone shows how-to; X hides it for good
+[ ] Everything fits at phone width with no sideways scrolling
