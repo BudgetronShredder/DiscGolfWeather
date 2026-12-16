@@ -25,7 +25,7 @@
 const PAGE = new URLSearchParams(location.search).get('page') || 'test.html';
 document.getElementById('page').textContent = 'Testing: ' + PAGE;
 const frame = document.createElement('iframe');
-frame.src = PAGE;
+frame.src = PAGE + (PAGE.includes('?') ? '&' : '?') + 'fresh=' + Date.now();   // skip cached copies (GitHub caches ~10 min after a ship)
 document.body.appendChild(frame);
 
 const results = [];

@@ -3,7 +3,7 @@
 Read this first each session.
 
 ## Status (16 Dec 2026)
-- Live: GitHub Pages from repo `BudgetronShredder/DiscGolfWeather`, branch main. Last ship: v1.0, version next to title + app link in invite (16 Dec 2026).
+- Live: GitHub Pages from repo `BudgetronShredder/DiscGolfWeather`, branch main. Last ship: v1.1, checks.html loads a fresh copy (16 Dec 2026).
 - Test copy: build in `test.html`, never `index.html`, until SHIP IT.
 - SHIP IT rule (16 Dec 2026): run checks.html on the local server before every ship; any red check stops the ship. After pushing, run checks.html?page=index.html on the live site. test.html = index.html except the "(TEST)" title and TEST flag.
 - Version: shown next to the title (`<span class="ver">v1.0</span>` in the h1). Starts at v1.0 (first ship with it). Add 0.1 on every SHIP IT (v1.1, v1.2...), in test.html before copying.
@@ -15,6 +15,7 @@ Read this first each session.
 - Review item 3 not done: switching apps clears the picked chart hour (one extra tap).
 
 ## Shipped
+- checks.html (shipped in v1.1, 16 Dec 2026): the frame address gets `?fresh=<time>` so the live check never tests a stale cached copy right after a ship (GitHub caches ~10 min).
 - v1.0 next to the title (shipped 16 Dec 2026). In test it wraps under the TEST label; live (no label) it fits on one line at 360 and 375 wide.
 - Invite ends with the live app link (shipped 16 Dec 2026): "🌦️ https://budgetronshredder.github.io/DiscGolfWeather/". checks.html now has 14 checks (link check added).
 - Audit 4 (shipped 16 Dec 2026): deleted dead `dayPicked` / `byUser` day-button code. Sunset switch to tomorrow still works.
