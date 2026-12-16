@@ -2,7 +2,7 @@
 // Pages and pictures: try the internet first, fall back to the saved copy when there is no signal.
 // Weather data is NOT saved here; the page saves the last forecast itself.
 const CACHE = 'dgw-v2';   // v2: map library removed, so the old cache (with it) gets deleted
-const APP_FILES = ['./', 'index.html', 'test.html', 'icons.webp', 'manifest.webmanifest',
+const APP_FILES = ['./', 'index.html', 'icons.webp', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

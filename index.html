@@ -545,9 +545,8 @@ function renderCourseButtons() {
   $('mapsLink').href = `https://www.google.com/maps/search/?api=1&query=${selectedCourse.lat},${selectedCourse.lon}`;
 }
 
-let dayPicked = false, autoTomorrow = false;   // dayPicked: user tapped a day button, so never auto-switch; autoTomorrow: date it switched, or false
-function setDayOffset(offset, byUser) {
-  if (byUser) dayPicked = true;
+let autoTomorrow = false;   // date the app auto-switched to tomorrow after sunset, or false
+function setDayOffset(offset) {
   dayOffset = offset;
   if (weatherData) evaluateForecast();
 }
@@ -722,7 +721,7 @@ function evaluateForecast() {
   $('statSunrise').textContent = shortTime(sunrise);
   $('statSunset').textContent = shortTime(sunset);
   $('statLastTee').textContent = `⛳ Last tee ${fmtTime(lastTee)}`;
-  if (dayOffset === 0 && !dayPicked && Date.now() >= sunset.getTime()) { autoTomorrow = ymdLocal(new Date()); setDayOffset(1); return; }
+  if (dayOffset === 0 && Date.now() >= sunset.getTime()) { autoTomorrow = ymdLocal(new Date()); setDayOffset(1); return; }
 
   const h = weatherData.hourly;
   const dayHours = [];

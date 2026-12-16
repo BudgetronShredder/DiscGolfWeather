@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DG Weather checks</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 16px; background: #1e2836; color: #e8eef6; }
+  h1 { font-size: 1.2rem; margin: 0 0 4px; }
+  #summary { font-weight: 700; font-size: 1.1rem; margin: 8px 0 12px; }
+  .pass { color: #6ee7a0; } .fail { color: #ff8a8a; }
+  li { margin: 2px 0; }
+  iframe { position: absolute; left: -9999px; width: 400px; height: 800px; }
+</style>
+</head>
+<body>
+<!-- Checks for the weather app's logic, with fixed fake weather. Never shipped as part of the app.
+     Run on the local server: checks.html tests test.html; checks.html?page=index.html tests the live copy.
+     They never call anything that saves, so saved course, pins and names stay as they are. -->
+<h1>DG Weather checks</h1>
+<div id="page"></div>
+<div id="summary">Running…</div>
+<ol id="list"></ol>
+<script>
+const PAGE = new URLSearchParams(location.search).get('page') || 'test.html';
+document.getElementById('page').textContent = 'Testing: ' + PAGE;
+const frame = document.createElement('iframe');
+frame.src = PAGE;
+document.body.appendChild(frame);
+
+const results = [];
+function check(name, ok, detail) {
+  results.push({ name, ok: !!ok, detail });
+  const li = document.createElement('li');
+  li.className = ok ? 'pass' : 'fail';
+  li.textContent = (ok ? '✅ ' : '❌ ') + name + (ok || detail === undefined ? '' : ' (got: ' + detail + ')');
+  document.getElementById('list').appendChild(li);
+}
+
+const pad2 = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const dayFrom = k => { const d = new Date(); d.setDate(d.getDate() + k); return ymd(d); };
+
+// Fake forecast: 7 days from yesterday. Every day: dry cold morning, rainy midday, sunrise 7:40, sunset 4:35 PM.
+// todaySunset lets a check move today's sunset (to before or after "now").
+function fakeWeather(todaySunset) {
+  const days = [-1, 0, 1, 2, 3, 4, 5].map(dayFrom);
+  const w = { daily: { time: days, sunrise: [], sunset: [] },
+    hourly: { time: [], temperature_2m: [], apparent_temperature: [], precipitation_probability: [],
+      cloud_cover: [], wind_speed_10m: [], wind_gusts_10m: [], weather_code: [] } };
+  days.forEach(day => {
+    w.daily.sunrise.push(day + 'T07:40');
+    w.daily.sunset.push(day === dayFrom(0) && todaySunset ? day + 'T' + todaySunset : day + 'T16:35');
+    for (let h = 0; h < 24; h++) {
+      const temp = h < 8 ? 33 : Math.min(46, 33 + (h - 7) * 3);   // 36 at 8 AM, 46 from 11 AM
+      const rain = h >= 11 && h <= 14 ? 80 : h < 11 ? 5 : 20;
+      w.hourly.time.push(`${day}T${pad2(h)}:00`);
+      w.hourly.temperature_2m.push(temp); w.hourly.apparent_temperature.push(temp - 4);
+      w.hourly.precipitation_probability.push(rain); w.hourly.cloud_cover.push(rain > 50 ? 90 : 40);
+      w.hourly.wind_speed_10m.push(5); w.hourly.wind_gusts_10m.push(10); w.hourly.weather_code.push(rain > 50 ? 61 : 2);
+    }
+  });
+  return w;
+}
+// Hours for direct best-time checks: [hour, tempF, rain%] on a future day
+function hoursOf(list) {
+  return list.map(([h, temp, rain]) => ({ date: new Date(dayFrom(2) + 'T' + pad2(h) + ':00'), temp, rainProb: rain, cloud: 40, wind: 5, gust: 10 }));
+}
+const at = (k, hm) => new Date(dayFrom(k) + 'T' + hm);
+
+function run() {
+  const w = frame.contentWindow, $ = id => w.document.getElementById(id);
+  const E = s => w.eval(s);   // the app's own variables (let/const) are reachable this way
+  const date = $('inviteDate'), time = $('inviteTime');
+  const reset = () => { delete date.dataset.userSet; delete time.dataset.userSet; E('autoTomorrow = false; dayOffset = 0'); };
+
+  // ---- Best time ----
+  E('dayOffset = 1');   // a future day, so "already past" never applies
+  let b = w.renderBestWindow(hoursOf([[8, 45, 0], [9, 45, 0], [10, 45, 0], [11, 45, 80], [12, 45, 80], [13, 45, 80], [14, 45, 0], [15, 45, 0], [16, 45, 0]]), at(2, '07:40'), at(2, '13:35'));
+  check('Best time: a dry block beats a rainy one', b && b.start.getHours() === 8, b && b.start.getHours());
+  b = w.renderBestWindow(hoursOf([[8, 35, 0], [9, 35, 0], [10, 35, 0], [11, 50, 12], [12, 50, 12], [13, 50, 12]]), at(2, '07:40'), at(2, '13:35'));
+  check('Best time: cold under 40°F costs double (12% rain at 50°F beats dry at 35°F)', b && b.start.getHours() === 11, b && b.start.getHours());
+  // warm dry hours before sunrise (6 AM) and after the last tee (1 PM) would win if the limits were ignored; 12 PM is the best allowed
+  b = w.renderBestWindow(hoursOf([[6, 70, 0], [7, 70, 0], [8, 35, 0], [9, 35, 0], [10, 35, 0], [11, 35, 0], [12, 35, 5], [13, 70, 0], [14, 70, 0], [15, 70, 0]]), at(2, '07:40'), at(2, '12:00'));
+  check('Best time: never starts before sunrise or after the last tee time', b && b.start.getHours() === 12, b && b.start.getHours());
+  b = w.renderBestWindow(hoursOf([[14, 50, 0], [15, 50, 0]]), at(2, '07:40'), at(2, '13:35'));
+  check('Best time: under 3 hours of daylight says "Not enough daylight"', b === null && /Not enough daylight/.test($('bestWin').textContent), $('bestWin').textContent);
+
+  // ---- Day switch ----
+  reset(); E('weatherData = ' + JSON.stringify(fakeWeather('00:00'))); w.evaluateForecast();   // today's sunset already passed
+  check('Day switch: after sunset it shows tomorrow', E('dayOffset') === 1 && /After dark/.test($('dayNote').textContent) && date.value === dayFrom(1), E('dayOffset') + ' / ' + date.value);
+  reset(); E('weatherData = ' + JSON.stringify(fakeWeather('23:59'))); E(`autoTomorrow = '${dayFrom(-1)}'; dayOffset = 1`); w.evaluateForecast();   // left open from last night
+  check('Day switch: after midnight it goes back to today', E('dayOffset') === 0 && $('dayNote').textContent === '' && date.value === dayFrom(0), E('dayOffset') + ' / ' + date.value);
+
+  // ---- Invite ----
+  reset(); E('weatherData = ' + JSON.stringify(fakeWeather('00:00'))); w.evaluateForecast();   // card shows tomorrow: dry 8-11, rain at noon
+  check('Invite: tee time starts at the best 3 hours', time.value === '08:00', time.value);
+  time.value = '14:00'; time.dataset.userSet = 'true'; w.evaluateForecast();
+  check('Invite: a tee time you set yourself wins', time.value === '14:00', time.value);
+  date.value = dayFrom(3); date.dataset.userSet = 'true'; w.evaluateForecast();
+  check('Invite: a date you picked stays', date.value === dayFrom(3), date.value);
+  date.value = dayFrom(-1); w.evaluateForecast();
+  check('Invite: a picked date that has passed goes back to the card day', date.value === dayFrom(1) && !date.dataset.userSet, date.value);
+
+  // ---- Date and time words ----
+  check('Words: 2026-12-19 reads "Sat Dec 19"', w.niceDate('2026-12-19') === 'Sat Dec 19', w.niceDate('2026-12-19'));
+  const sms = t => { time.value = t; w.renderSms(); return $('smsPreview').value; };
+  check('Words: 13:00 reads "1:00 PM"', sms('13:00').includes('1:00 PM'), sms('13:00').split('\n')[2]);
+  check('Words: 00:30 reads "12:30 AM"', sms('00:30').includes('12:30 AM'), sms('00:30').split('\n')[2]);
+
+  reset();
+  const fails = results.filter(r => !r.ok).length;
+  const s = document.getElementById('summary');
+  s.textContent = fails ? `FAIL: ${fails} of ${results.length} checks failed` : `ALL PASS (${results.length} checks)`;
+  s.className = fails ? 'fail' : 'pass';
+}
+
+// Wait until the app has finished its own first weather load, so it can't overwrite the fake data mid-check.
+frame.onload = () => {
+  const t0 = Date.now();
+  const wait = () => {
+    const sync = frame.contentWindow.document.getElementById('syncStatus');
+    const done = sync && !/Loading|Updating/.test(sync.textContent);
+    if (done || Date.now() - t0 > 10000) {
+      try { run(); } catch (e) { check('Checks ran without crashing', false, e.message); document.getElementById('summary').textContent = 'FAIL: crashed'; document.getElementById('summary').className = 'fail'; }
+    } else setTimeout(wait, 200);
+  };
+  wait();
+};
+</script>
+</body>
+</html>

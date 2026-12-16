@@ -3,18 +3,21 @@
 Read this first each session.
 
 ## Status (16 Dec 2026)
-- Live: GitHub Pages from repo `BudgetronShredder/DiscGolfWeather`, branch main. Last ship: audit fixes 1-2 (fresh weather on return, picked invite date stays) (16 Dec 2026).
-- Test copy: build in `test.html`, never `index.html`, until SHIP IT. test.html = index.html except the "(TEST)" title and TEST flag.
+- Live: GitHub Pages from repo `BudgetronShredder/DiscGolfWeather`, branch main. Last ship: checks.html + audit 4-5 cleanups (16 Dec 2026).
+- Test copy: build in `test.html`, never `index.html`, until SHIP IT.
+- SHIP IT rule (16 Dec 2026): run checks.html on the local server before every ship; any red check stops the ship. After pushing, run checks.html?page=index.html on the live site. test.html = index.html except the "(TEST)" title and TEST flag.
 - No version number in the app.
 
 ## Only in test (test.html)
 - Nothing.
 
 ## Waiting (audit 16 Dec 2026)
-- Audit leftovers not done: 3 test file for scoring/midnight logic, 4 delete dead dayPicked code, 5 drop 'test.html' from sw.js file list.
 - Review item 3 not done: switching apps clears the picked chart hour (one extra tap).
 
 ## Shipped
+- Audit 4 (shipped 16 Dec 2026): deleted dead `dayPicked` / `byUser` day-button code. Sunset switch to tomorrow still works.
+- checks.html (shipped 16 Dec 2026): 13 logic checks with fixed fake weather (best time, day switch, invite, date/time words). Opens test.html in a hidden frame; `checks.html?page=index.html` tests the live copy. Never saves settings. Proved it catches bugs: an older version (b5b05d1) failed 8 of 13.
+- Audit 5 (shipped 16 Dec 2026): `sw.js` no longer lists test.html (it 404s on the live site). sw.js has no test copy: edited directly, goes live on SHIP IT.
 - Audit fix 1 (shipped 16 Dec 2026): when the app comes back on screen (visibilitychange), it gets fresh weather if the last load is over 30 min old, else just redoes the day (sunset/midnight switch).
 - Audit fix 2 (shipped 16 Dec 2026): an invite date you pick yourself stays after ↻ or a course switch (same userSet guard as the tee time). Known limit: the default tee time still follows the card's day, not the picked date. Review fixes: a picked date that has passed goes back to the card's day; the last-load time is noted only on success, so coming back after no signal tries again.
 - "✓ Saved" pop-up moved from the top (covered the title on phone) to just above the Copy/Send bar (shipped 16 Dec 2026).
@@ -37,6 +40,7 @@ Read this first each session.
 ## File map
 - `index.html`: the whole app (HTML, CSS, JS). Live.
 - `test.html`: sandbox copy. Never commit.
+- `checks.html`: logic checks (see SHIP IT rule). Not in the sw.js file list.
 - `sw.js`: offline helper. Caches app files only (cache name `dgw-v2`; bump it when files change a lot). Weather is not cached here.
 - `manifest.webmanifest`: install name, colors, icons.
 - `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `icons.webp`: icons.
