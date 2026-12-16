@@ -521,7 +521,8 @@ function renderCourseButtons() {
       wrap.appendChild(h); lastGroup = fav;
     }
     row.className = 'dd-row';
-    row.innerHTML = `<button type="button" class="star${fav ? ' on' : ''}" aria-pressed="${fav}">📌</button><span></span><input type="radio" name="course" value="${c.id}"${c.id === selectedCourse.id ? ' checked' : ''}>`;
+    row.htmlFor = 'course-' + c.id;   // without this, tapping the row hits the first control inside it: the pin
+    row.innerHTML = `<button type="button" class="star${fav ? ' on' : ''}" aria-pressed="${fav}">📌</button><span></span><input type="radio" name="course" id="course-${c.id}" value="${c.id}"${c.id === selectedCourse.id ? ' checked' : ''}>`;
     row.children[0].setAttribute('aria-label', 'Pin ' + c.name + ' to top');
     row.children[1].textContent = c.name;
     row.children[0].onclick = e => {
