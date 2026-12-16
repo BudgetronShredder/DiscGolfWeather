@@ -3,14 +3,20 @@
 Read this first each session.
 
 ## Status (16 Dec 2026)
-- Live: GitHub Pages from repo `BudgetronShredder/DiscGolfWeather`, branch main. Last ship: Saved pop-up + best-time invite default (16 Dec 2026).
+- Live: GitHub Pages from repo `BudgetronShredder/DiscGolfWeather`, branch main. Last ship: audit fixes 1-2 (fresh weather on return, picked invite date stays) (16 Dec 2026).
 - Test copy: build in `test.html`, never `index.html`, until SHIP IT. test.html = index.html except the "(TEST)" title and TEST flag.
 - No version number in the app.
 
 ## Only in test (test.html)
 - Nothing.
 
+## Waiting (audit 16 Dec 2026)
+- Audit leftovers not done: 3 test file for scoring/midnight logic, 4 delete dead dayPicked code, 5 drop 'test.html' from sw.js file list.
+- Review item 3 not done: switching apps clears the picked chart hour (one extra tap).
+
 ## Shipped
+- Audit fix 1 (shipped 16 Dec 2026): when the app comes back on screen (visibilitychange), it gets fresh weather if the last load is over 30 min old, else just redoes the day (sunset/midnight switch).
+- Audit fix 2 (shipped 16 Dec 2026): an invite date you pick yourself stays after ↻ or a course switch (same userSet guard as the tee time). Known limit: the default tee time still follows the card's day, not the picked date. Review fixes: a picked date that has passed goes back to the card's day; the last-load time is noted only on success, so coming back after no signal tries again.
 - "✓ Saved" pop-up moved from the top (covered the title on phone) to just above the Copy/Send bar (shipped 16 Dec 2026).
 - Invite tee time now defaults to the start of the best 3 hours; falls back to next hour / 10 AM when there is no best block. A time you set yourself still wins (shipped 16 Dec 2026).
 - Midnight fix (shipped 16 Dec 2026): after sunset the app auto-shows tomorrow; if left open past midnight, ↻ or a course switch jumped one more day (showed Thu on Wed). `autoTomorrow` now holds the date it switched; `evaluateForecast()` goes back to today when the date changes. Found by LOOK.

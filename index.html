@@ -318,7 +318,7 @@
             <div class="datetime-grid">
               <div class="field-stack">
                 <span class="subtle">Date</span>
-                <input type="date" id="inviteDate" onchange="renderSms()">
+                <input type="date" id="inviteDate" onchange="this.dataset.userSet='true'; renderSms()">
               </div>
               <div class="field-stack">
                 <span class="subtle">Tee Time</span>
@@ -476,6 +476,12 @@ function init() {
   renderCrew();
   loadCourseWeather();
   setInterval(renderCountdown, 30000);   // keep the countdown ticking
+  // A phone app comes back from the background without reloading: get fresh weather if it's old, else just redo the day
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    if (Date.now() - lastLoadAt > 30 * 60000) loadCourseWeather();
+    else if (weatherData) evaluateForecast();
+  });
   if (isIPhone()) showInstallBar('iphone');
   // redraw the rain/temp chart at its real width when the graphs box opens or the screen turns
   const redraw = () => { if (weatherData && $('chartsDetails').open) evaluateForecast(); };
@@ -547,6 +553,7 @@ function setDayOffset(offset, byUser) {
 }
 
 /* ---------- Weather (Open-Meteo, free, no key) ---------- */
+let lastLoadAt = 0;
 async function loadCourseWeather() {
   const syncEl = $('syncStatus');
   syncEl.textContent = `Updating ${selectedCourse.name}...`;
@@ -558,6 +565,7 @@ async function loadCourseWeather() {
     const data = await res.json();
     if (courseId !== selectedCourse.id) return;      // user switched course while loading
     weatherData = data;
+    lastLoadAt = Date.now();   // only on success, so coming back after no signal tries again
     saveForecast(courseId, data);
     syncEl.textContent = `${selectedCourse.name} • Live ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
     evaluateForecast();
@@ -698,7 +706,8 @@ function evaluateForecast() {
   const dt = new Date(); dt.setDate(dt.getDate() + dayOffset);
   const targetDateStr = ymdLocal(dt);
   const di = weatherData.daily.time.indexOf(targetDateStr);
-  $('inviteDate').value = targetDateStr;
+  if ($('inviteDate').value < ymdLocal(new Date())) delete $('inviteDate').dataset.userSet;   // picked day is over: let it go
+  if (!$('inviteDate').dataset.userSet) $('inviteDate').value = targetDateStr;   // a date you picked stays
   $('dayNote').textContent = autoTomorrow && dayOffset === 1 ? 'After dark: showing tomorrow' : '';
   if (di < 0) {
     $('dayNote').textContent = 'Saved forecast is too old. Get signal and tap ↻.';
