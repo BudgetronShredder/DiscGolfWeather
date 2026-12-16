@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Willamette Disc Golf Weather</title>
-<meta name="theme-color" content="#0b1120">
+<meta name="theme-color" content="#1e2836">
 <!-- INSTALL: home-screen app (Android + iPhone) -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -22,23 +22,21 @@
     document.documentElement.dataset.theme = t;
   })();
 </script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   :root, [data-theme="dark"] {
-    --bg: #0b1120;
-    --card: #162032;
-    --card-border: #334155;
-    --text: #f8fafc;
+    --bg: #1e2836;
+    --card: #2a3647;
+    --card-border: #475569;
+    --text: #f1f5f9;
     --strong: #ffffff;
     --muted: #cbd5e1;
-    --subtle: #94a3b8;
+    --subtle: #a7b4c6;
     --accent: #38bdf8;
     --on-accent: #041e2e;
-    --btn-bg: #0f172a;
-    --inset: rgba(11, 17, 32, 0.72);
-    --input-bg: #0b1120;
-    --bar-bg: rgba(15, 23, 42, 0.95);
+    --btn-bg: #243041;
+    --inset: #222d3c;
+    --input-bg: #1e2836;
+    --bar-bg: rgba(30, 40, 54, 0.95);
     --tip-text: #e0f2fe;
     --go: #16a34a;
     --go-bg: rgba(22, 163, 74, 0.2);
@@ -50,19 +48,19 @@
     --ok-text: #4ade80;
   }
   [data-theme="light"] {
-    --bg: #eef2f7;
-    --card: #ffffff;
-    --card-border: #cbd5e1;
-    --text: #0f172a;
-    --strong: #0f172a;
-    --muted: #334155;
-    --subtle: #64748b;
-    --accent: #0284c7;
+    --bg: #d6e0ec;
+    --card: #f2f6fb;
+    --card-border: #b3c3d6;
+    --text: #0f1d33;
+    --strong: #0f1d33;
+    --muted: #2b3a52;
+    --subtle: #4c5b72;
+    --accent: #02679e;
     --on-accent: #ffffff;
-    --btn-bg: #f8fafc;
-    --inset: #f1f5f9;
-    --input-bg: #ffffff;
-    --bar-bg: rgba(255, 255, 255, 0.95);
+    --btn-bg: #e8eef6;
+    --inset: #e4ebf4;
+    --input-bg: #fbfdff;
+    --bar-bg: rgba(242, 246, 251, 0.95);
     --tip-text: #075985;
     --go-bg: rgba(22, 163, 74, 0.12);
     --warn-bg: rgba(217, 119, 6, 0.12);
@@ -102,62 +100,72 @@
   }
   .card { background: var(--card); border: 1.5px solid var(--card-border); border-radius: 16px; padding: 15px; }
   details.card { padding: 0; overflow: hidden; }
-  details.card > summary {
+  details.card > summary, details.inner > summary {
     list-style: none; cursor: pointer; min-height: 54px; padding: 14px 16px;
     font-size: 0.94rem; letter-spacing: 0.02em; color: var(--text); font-weight: 800;
     display: flex; justify-content: space-between; align-items: center; user-select: none;
   }
-  details.card > summary::-webkit-details-marker { display: none; }
-  details.card > summary::after {
+  details.inner > summary::-webkit-details-marker, details.card > summary::-webkit-details-marker { display: none; }
+  details.card > summary::after, details.inner > summary::after {
     content: "Show ▾"; font-size: 0.88rem; color: var(--accent); font-weight: 700;
     background: rgba(56, 189, 248, 0.12); padding: 4px 10px; border-radius: 8px;
   }
-  details.card[open] > summary::after { content: "Hide ▴"; }
+  details.inner[open] > summary::after, details.card[open] > summary::after { content: "Hide ▴"; }
+  details.inner { margin-top: 10px; border-top: 1px solid var(--card-border); }
+  details.inner > summary { min-height: 44px; padding: 10px 0; }
   .details-body { padding: 14px 15px 16px 15px; border-top: 1px solid var(--card-border); }
   .section-label {
     font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.05em;
     color: var(--subtle); margin-bottom: 10px; font-weight: 800;
   }
-  .course-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-  .course-strip::-webkit-scrollbar { display: none; }
-  .course-strip button { flex: 0 0 auto; white-space: nowrap; }
-  @media (min-width: 560px) { .course-strip { flex-wrap: wrap; overflow-x: visible; } }
+  /* Course dropdown: scrollable list, the chosen course highlighted (radio buttons, circle hidden) */
+  .course-dd { position: relative; }
+  .course-dd > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--accent); border-radius: 12px; background: var(--inset);
+    font-weight: 800; font-size: 1.02rem; color: var(--strong); }
+  .course-dd > summary::-webkit-details-marker { display: none; }
+  .course-dd > summary::after { content: "▾"; color: var(--accent); }
+  .course-dd[open] > summary::after { content: "▴"; }
+  .dd-panel { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 50; max-height: 270px; overflow-y: auto;
+    background: var(--card); border: 1.5px solid var(--card-border); border-radius: 12px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); }
+  .dd-row { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; padding: 6px 14px;
+    border-bottom: 1px solid var(--card-border); cursor: pointer; font-weight: 700; color: var(--text); }
+  .dd-row:last-child { border-bottom: 0; }
+  .dd-head { position: sticky; top: 0; z-index: 1; padding: 5px 14px; background: var(--inset); border-bottom: 1px solid var(--card-border);
+    font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--subtle); }
+  .dd-row > span { flex: 1; }
+  .dd-row .star { flex: 0 0 auto; min-width: 40px; min-height: 40px; margin: -6px 0 -6px -10px; padding: 0; border: 0; background: none;
+    font-size: 1.35rem; line-height: 1; color: var(--subtle); cursor: pointer; }
+  .dd-row .star { filter: grayscale(1); opacity: 0.5; font-size: 1.15rem; }
+  .dd-row .star.on { filter: none; opacity: 1; }
+  .dd-row input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .dd-row:has(input:checked) { background: var(--inset); color: var(--accent); }
+  .dd-row:has(input:checked)::after { content: "✓"; font-weight: 900; }
+  .dd-row:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
   .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
 
   /* Tile reorder (Edit layout) */
-  .tile-tools {
-    display: none; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 6px 8px 6px 12px; margin-bottom: 6px; border-radius: 12px;
-    border: 1.5px dashed var(--accent); background: var(--inset);
-  }
-  body.editing .tile-tools { display: flex; }
-  .tile-tools strong { font-size: 0.92rem; }
-  .tile-tools button { min-height: 44px; min-width: 52px; padding: 4px 10px; font-size: 1.1rem; }
-  .tile-tools button:disabled { opacity: 0.35; }
-  .edit-note { display: none; }
-  body.editing .edit-note { display: block; }
 
-  .day-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-  .day-toggle { display: flex; gap: 6px; }
-  .day-toggle button { min-height: 40px; padding: 6px 13px; font-size: 0.9rem; }
-  .headline { font-weight: 800; font-size: 1.12rem; color: var(--strong); }
-  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
-  @media (min-width: 560px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
-  .stat-box { background: var(--inset); border: 1.5px solid var(--card-border); border-radius: 12px; padding: 11px 12px; }
-  .stat-val { font-size: 1.2rem; font-weight: 900; margin-top: 3px; color: var(--strong); }
-  .stat-note { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
-  #radarMap { height: 310px; width: 100%; border-radius: 12px; border: 1.5px solid var(--card-border); background: #1e293b; z-index: 1; }
-  .radar-tile-boost { filter: saturate(1.9) contrast(1.35) brightness(0.95); }
-  .topo-tile-muted { filter: brightness(0.86) contrast(0.95) saturate(0.85); }
-  [data-theme="light"] .topo-tile-muted { filter: none; }
-  .radar-controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-  .radar-controls button { min-height: 44px; padding: 8px 10px; font-size: 0.9rem; }
-  .opacity-row {
-    display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px;
-    background: var(--inset); border-radius: 10px; border: 1px solid var(--card-border);
-  }
-  .radar-legend { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
-  .legend-bar { height: 10px; width: 110px; border-radius: 5px; background: linear-gradient(90deg, #22c55e 0%, #eab308 45%, #f97316 75%, #dc2626 100%); }
+  .week-list { display: flex; flex-direction: column; gap: 4px; }
+  .week-row { cursor: default; display: grid; grid-template-columns: 1fr 34px 74px 58px 58px; align-items: center; gap: 4px; width: 100%;
+    min-height: 44px; padding: 4px 8px; font-size: 0.88rem; text-align: left; background: transparent; border-color: transparent; }
+  .week-row > span { display: inline-flex; align-items: center; gap: 2px; }
+  .week-row .ico { --s: 30px; } .week-row .ico.small { --s: 18px; }
+  .week-row .lo { opacity: 0.7; font-weight: 600; }
+  .rt-wrap image { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45)); }
+  /* WXROW: one line of 6 icon cells for today (now, temp, gusts, rain, sunrise, sunset) */
+  .wx-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; margin-top: 12px; padding: 8px 2px 6px;
+    background: var(--inset); border: 1px solid var(--card-border); border-radius: 12px; text-align: center; }
+  .wx-cell { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
+  .wx-cell .ico { --s: 32px; }
+  .wx-cell b { font-size: 0.82rem; font-weight: 800; color: var(--strong); white-space: nowrap; }
+  .wx-cell small { font-size: 0.66rem; letter-spacing: -0.01em; font-weight: 700; color: var(--subtle); white-space: nowrap; }
+  .wx-cell.tap { cursor: pointer; border-radius: 8px; }
+  .wx-cell.tap:focus-visible { background: var(--card); outline: none; }
+  @media (hover: hover) { .wx-cell.tap:hover { background: var(--card); } }
+  .wx-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 6px; min-height: 32px; }
+  .wx-foot .map-link { margin-left: auto; white-space: nowrap; }
+  .countdown { white-space: nowrap; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
   /* Rain % (area, left axis) + temperature (line, right axis) */
   :root, [data-theme="dark"] { --rain: #3b82f6; --temp: #ea580c; }
   [data-theme="light"] { --rain: #2563eb; --temp: #ea580c; }
@@ -168,7 +176,10 @@
   .rt-wrap .ax-temp { fill: var(--temp); font-weight: 700; }
   .rt-wrap .lbl-gust { font-size: 10px; font-weight: 800; fill: var(--text); }
   .rt-wrap .ax-gust { font-size: 10px; }
-  .rt-wrap .lbl-temp { font-size: 10px; font-weight: 800; fill: #fff; }  .rt-tip {
+  .rt-wrap .lbl-temp { font-size: 10px; font-weight: 800; fill: #fff; }
+  .rt-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; min-height: 44px; font-size: 0.9rem; }
+  .rt-pick button { min-height: 40px; padding: 6px 12px; margin-left: auto; }
+  .rt-tip {
     position: absolute; top: 0; pointer-events: none; white-space: nowrap; transform: translateX(-50%);
     background: var(--card); border: 1px solid var(--card-border); border-radius: 8px;
     padding: 4px 8px; font-size: 0.8rem; font-weight: 700; color: var(--text);
@@ -200,17 +211,17 @@
     opacity: 0; transition: opacity 0.25s ease;
   }
   .saved-toast.show { opacity: 1; }
-  /* Blender icons: one picture file (icons.webp) holding 9 icons side by side */
+  /* Blender icons: one picture file (icons.webp) holding 12 icons side by side */
   .ico {
     --s: 40px; display: inline-block; flex: 0 0 auto; width: var(--s); height: var(--s);
-    background: url(icons.webp) 0 0 / calc(var(--s) * 9) var(--s) no-repeat;
+    background: url(icons.webp) 0 0 / calc(var(--s) * 12) var(--s) no-repeat;
     background-position-x: calc(var(--s) * var(--i, 0) * -1);
     filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.22)); vertical-align: middle;
   }
   .ico.sun { --i: 0; } .ico.partly { --i: 1; } .ico.cloud { --i: 2; } .ico.rain { --i: 3; }
   .ico.wind { --i: 4; } .ico.moon { --i: 5; } .ico.temp { --i: 6; } .ico.sunrise { --i: 7; } .ico.sunset { --i: 8; }
+  .ico.snow { --i: 9; } .ico.fog { --i: 10; } .ico.storm { --i: 11; }
   .ico.small { --s: 22px; }
-  .stat-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .section-label .ico { margin-right: 4px; }
   .install-bar {
     display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px;
@@ -250,8 +261,7 @@
     <div class="head-btns">
       <span class="saved-toast" id="savedToast">✓ Saved</span>
       <button id="themeBtn" onclick="toggleTheme()" title="Light or dark" aria-label="Switch light or dark">☀</button>
-      <button id="layoutBtn" onclick="toggleEditLayout()" title="Move tiles" aria-label="Move tiles">⇅</button>
-      <button id="refreshBtn" onclick="loadCourseWeather(); buildNexradFrames();" title="Refresh" aria-label="Refresh">↻</button>
+      <button id="refreshBtn" onclick="loadCourseWeather()" title="Refresh" aria-label="Refresh">↻</button>
     </div>
   </header>
 
@@ -262,124 +272,78 @@
     <button class="install-x" onclick="dismissInstall()" aria-label="Hide this">✕</button>
   </div>
 
-  <div class="card edit-note">
-    <strong>Edit layout:</strong> tap ▲ or ▼ to move a tile. Tap <strong>Done</strong> (top right) when finished.
-    <div style="margin-top:8px;"><button class="danger-btn" onclick="resetTileOrder()">Reset order</button></div>
-  </div>
 
   <div id="tiles">
-    <section class="tile" data-tile="course" data-name="Course">
+    <section class="tile" data-tile="course" data-name="Course &amp; weather">
       <div class="card">
         <div class="row-between" style="margin-bottom:10px;">
           <div class="section-label" style="margin:0;">Course</div>
           <a class="map-link" id="mapsLink" target="_blank" rel="noopener">Directions ↗</a>
         </div>
-        <div class="course-strip" id="courseButtons"></div>
+        <details class="course-dd" id="courseDD">
+          <summary id="courseDDLabel">Course</summary>
+          <div class="dd-panel" role="radiogroup" aria-label="Course" id="courseButtons"></div>
+        </details>
+        <div class="wx-row">
+          <div class="wx-cell" id="nowCell"><span class="ico cloud" id="nowIcon" role="img" aria-label="Next 2 hours"></span><b id="nowVal">--</b><small id="nowSub">next 2 h</small></div>
+          <div class="wx-cell tap" role="button" tabindex="0" title="Show hourly chart"><span class="ico temp" role="img" aria-label="Temperature"></span><b id="cTemp">--</b><small id="cFeels"></small></div>
+          <div class="wx-cell tap" role="button" tabindex="0" title="Show hourly chart"><span class="ico wind" role="img" aria-label="Gusts"></span><b id="cWind">--</b></div>
+          <div class="wx-cell tap" role="button" tabindex="0" title="Show hourly chart"><span class="ico rain" role="img" aria-label="Rain chance"></span><b id="cRain">--</b></div>
+          <div class="wx-cell"><span class="ico sunrise" role="img" aria-label="Sunrise"></span><b id="statSunrise">--</b><small>sunrise</small></div>
+          <div class="wx-cell"><span class="ico sunset" role="img" aria-label="Sunset"></span><b id="statSunset">--</b><small>sunset</small></div>
+        </div>
+        <div class="wx-foot">
+          <span class="countdown" id="rainCountdown"></span>
+          <span class="countdown" id="statLastTee"></span>
+          <span class="subtle" id="dayNote"></span>
+          <a class="map-link" href="https://radar.weather.gov/station/krtx/standard" target="_blank" rel="noopener">Open radar ↗</a>
+        </div>
+        <details class="inner" id="chartsDetails" open>
+          <summary>Hourly rain, temp &amp; gusts</summary>
+          <div>
+              <div class="subtle" style="display:flex;flex-wrap:wrap;column-gap:14px;margin-bottom:4px;">
+                <span><span style="display:inline-block;width:14px;height:10px;background:var(--rain);opacity:.6;border-radius:2px;"></span> Rain % (left)</span>
+                <span><span style="display:inline-block;width:8px;height:12px;background:var(--temp);vertical-align:middle;border-radius:2px;"></span> Temp °F (right)</span>
+                <span><span style="display:inline-block;width:8px;height:12px;background:var(--muted);opacity:.6;vertical-align:middle;border-radius:2px;"></span> Gusts mph (bottom)</span>
+              </div>
+              <div class="rt-wrap" id="rainTempChart"></div>
+            <div class="rt-pick subtle" id="rtPick">Tap an hour to see it and set your tee time.</div>
+          </div>
+        </details>
+        <details class="inner" id="smsDetails" open>
+          <summary>Text invite</summary>
+          <div>
+            <div class="datetime-grid">
+              <div class="field-stack">
+                <span class="subtle">Date</span>
+                <input type="date" id="inviteDate" onchange="renderSms()">
+              </div>
+              <div class="field-stack">
+                <span class="subtle">Tee Time</span>
+                <input type="time" id="inviteTime" value="10:00" onchange="this.dataset.userSet='true'; renderSms()">
+              </div>
+            </div>
+            <div class="row-between" style="margin-bottom:8px;">
+              <span class="sub" style="font-weight:700;">Cardmates (tap to turn on/off)</span>
+              <button type="button" class="danger-btn" id="clearNamesBtn" onclick="clearSavedNames()" hidden>Clear Names</button>
+            </div>
+            <div class="pill-row" id="crewPills" style="margin-bottom:10px;"></div>
+            <div style="display:flex; gap:8px; margin-bottom:12px;">
+              <input type="text" id="newMateInput" placeholder="Add cardmate name..." style="flex:1;" onkeydown="if(event.key==='Enter') addCardmate()">
+              <button onclick="addCardmate()" style="white-space:nowrap;">+ Add</button>
+            </div>
+            <textarea id="smsPreview" readonly></textarea>
+            <div class="subtle" style="margin-top:6px;">Use <strong>Copy Invite</strong> or <strong>Send Text</strong> at the bottom of the screen.</div>
+          </div>
+        </details>
         <div class="disc-pill" id="discAdvice">Checking wind for disc advice...</div>
+        <details class="inner" id="weekDetails" open>
+          <summary>Week at a glance</summary>
+          <div class="week-list" id="weekList"></div>
+          <div class="subtle" style="margin-top:4px;">Whole day, night included.</div>
+        </details>
       </div>
     </section>
-
-    <section class="tile" data-tile="best" data-name="Best 3 hours">
-      <div class="day-row">
-        <div class="headline" id="statusHeadline">Finding the best 3 hours of daylight...</div>
-        <div class="day-toggle">
-          <button class="active" id="day0Btn" onclick="setDayOffset(0)">Today</button>
-          <button id="day1Btn" onclick="setDayOffset(1)">Tomorrow</button>
-        </div>
-      </div>
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-head"><div class="section-label" style="margin:0;">Wind / Gust</div><span class="ico wind"></span></div>
-          <div class="stat-val" id="statWind">-- mph</div>
-          <div class="stat-note" id="statWindSub">Avg / peak gust</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-head"><div class="section-label" style="margin:0;">Rain &amp; Temp</div><span class="ico temp"></span></div>
-          <div class="stat-val" id="statRainTemp">--% • --°</div>
-          <div class="stat-note" id="statRainSub">Best window</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-head"><div class="section-label" style="margin:0;">Sunrise</div><span class="ico sunrise"></span></div>
-          <div class="stat-val" id="statSunrise">--:--</div>
-          <div class="stat-note">First light</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-head"><div class="section-label" style="margin:0;">Sunset / Last Tee</div><span class="ico sunset"></span></div>
-          <div class="stat-val" id="statSunset">--:--</div>
-          <div class="stat-note" id="statLastTee">Last tee: --:--</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="tile" data-tile="radar" data-name="Radar">
-      <details class="card" id="radarDetails" open>
-        <summary>Live NOAA Radar &amp; Topo Map</summary>
-        <div class="details-body">
-          <div class="row-between" style="margin-bottom:8px;">
-            <span class="sub" id="radarTimestamp" style="font-weight:700;">NOAA NEXRAD (Past 45m)</span>
-            <span class="subtle">Free, no key</span>
-          </div>
-          <div id="radarMap"></div>
-          <div class="radar-controls">
-            <button id="radarPlayBtn" onclick="toggleRadarPlay()">Pause</button>
-            <button id="baseMapBtn" onclick="toggleBaseMap()">Map: Topo</button>
-            <button onclick="recenterRadar()">Center Pin</button>
-          </div>
-          <div class="opacity-row">
-            <span class="sub" style="white-space:nowrap; font-weight:700;">Radar Boldness</span>
-            <input type="range" id="radarOpacity" min="45" max="100" value="88" oninput="updateRadarOpacity()">
-            <strong id="radarOpacityVal" style="font-size:0.94rem; min-width:42px; text-align:right;">88%</strong>
-          </div>
-          <div class="radar-legend"><span>Light</span><div class="legend-bar"></div><span>Heavy Rain</span></div>
-        </div>
-      </details>
-    </section>
-
-    <section class="tile" data-tile="charts" data-name="Graphs">
-      <details class="card" id="chartsDetails">
-        <summary>Hourly Wind, Rain &amp; Temp Graphs</summary>
-        <div class="details-body">
-          <div class="subtle" style="margin-bottom:6px;">Green = the best 3 hours. Tap the chart to see each hour.</div>
-          <div class="section-label"><span class="ico small rain"></span>Rain, <span class="ico small temp"></span>Temp &amp; <span class="ico small wind"></span>Gusts</div>
-          <div class="subtle" style="display:flex;flex-wrap:wrap;column-gap:14px;margin-bottom:4px;">
-            <span><span style="display:inline-block;width:14px;height:10px;background:var(--rain);opacity:.6;border-radius:2px;"></span> Rain % (left)</span>
-            <span><span style="display:inline-block;width:8px;height:12px;background:var(--temp);vertical-align:middle;border-radius:2px;"></span> Temp °F (right)</span>
-            <span><span style="display:inline-block;width:8px;height:12px;background:var(--muted);opacity:.6;vertical-align:middle;border-radius:2px;"></span> Gusts mph (bottom)</span>
-          </div>
-          <div class="rt-wrap" id="rainTempChart"></div>
-        </div>
-      </details>
-    </section>
-
-    <section class="tile" data-tile="invite" data-name="Text invite">
-      <details class="card" id="smsDetails" open>
-        <summary>Group Round Text Invite</summary>
-        <div class="details-body">
-          <div class="datetime-grid">
-            <div class="field-stack">
-              <span class="subtle">Date</span>
-              <input type="date" id="inviteDate" onchange="renderSms()">
-            </div>
-            <div class="field-stack">
-              <span class="subtle">Tee Time</span>
-              <input type="time" id="inviteTime" value="10:00" onchange="this.dataset.userSet='true'; renderSms()">
-            </div>
-          </div>
-          <div class="row-between" style="margin-bottom:8px;">
-            <span class="sub" style="font-weight:700;">Cardmates (tap to turn on/off)</span>
-            <button type="button" class="danger-btn" id="clearNamesBtn" onclick="clearSavedNames()" hidden>Clear Names</button>
-          </div>
-          <div class="pill-row" id="crewPills" style="margin-bottom:10px;"></div>
-          <div style="display:flex; gap:8px; margin-bottom:12px;">
-            <input type="text" id="newMateInput" placeholder="Add cardmate name..." style="flex:1;" onkeydown="if(event.key==='Enter') addCardmate()">
-            <button onclick="addCardmate()" style="white-space:nowrap;">+ Add</button>
-          </div>
-          <textarea id="smsPreview" readonly></textarea>
-          <div class="subtle" style="margin-top:6px;">Use <strong>Copy Invite</strong> or <strong>Send Text</strong> at the bottom of the screen.</div>
-        </div>
-      </details>
-    </section>
-
   </div>
 </div>
 
@@ -392,9 +356,8 @@
 
 <script>
 const STORAGE_KEY = 'dg_weather_v9';
-const ROUND_MINS = 180;          // always find the best 3 hours
-const ROUND_HOURS = ROUND_MINS / 60;
-const DETAIL_IDS = ['radarDetails', 'chartsDetails', 'smsDetails'];
+const ROUND_MINS = 180;          // a round takes about 3 hours (for "last tee")
+const DETAIL_IDS = ['chartsDetails', 'smsDetails', 'weekDetails'];
 
 const COURSES = [
   { id: 'alton', name: 'Alton Baker', lat: 44.0556, lon: -123.0801 },
@@ -414,12 +377,7 @@ let weatherData = null;
 let crew = [];                   // starts empty; names are saved only on this device
 let theme = document.documentElement.dataset.theme;
 let themeSaved = false;          // false = follow the phone/PC setting
-let tileOrder = null;
 
-let radarMap = null, courseMarker = null, topoBaseLayer = null, slateBaseLayer = null;
-let baseMapMode = 'topo';
-let nexradLayers = [], nexradLabels = [];
-let radarIndex = 0, radarPlaying = true, radarTimer = null, radarOpacity = 0.88;
 
 const $ = id => document.getElementById(id);
 
@@ -429,15 +387,9 @@ function loadSavedSettings() {
     const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     const found = COURSES.find(c => c.id === s.courseId);
     if (found) selectedCourse = found;
-    if (typeof s.radarOpacity === 'number') {
-      radarOpacity = s.radarOpacity;
-      $('radarOpacity').value = Math.round(radarOpacity * 100);
-      $('radarOpacityVal').textContent = Math.round(radarOpacity * 100) + '%';
-    }
     if (Array.isArray(s.crew)) crew = s.crew;
-    if (s.baseMapMode === 'slate' || s.baseMapMode === 'topo') baseMapMode = s.baseMapMode;
+    if (Array.isArray(s.favs)) favs = s.favs.filter(id => COURSES.some(c => c.id === id));
     if (s.theme === 'light' || s.theme === 'dark') themeSaved = true;
-    if (Array.isArray(s.tileOrder)) tileOrder = s.tileOrder;
     if (s.openSections) {
       DETAIL_IDS.forEach(id => {
         if (typeof s.openSections[id] === 'boolean') $(id).open = s.openSections[id];
@@ -452,9 +404,8 @@ function saveSettings() {
     DETAIL_IDS.forEach(id => { openSections[id] = $(id).open; });
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       courseId: selectedCourse.id,
-      radarOpacity, crew, baseMapMode, openSections,
-      theme: themeSaved ? theme : null,
-      tileOrder: currentTileOrder()
+      crew, openSections, favs,
+      theme: themeSaved ? theme : null
     }));
     const toast = $('savedToast');
     toast.classList.add('show');
@@ -468,7 +419,7 @@ function applyTheme(t) {
   theme = t;
   document.documentElement.dataset.theme = t;
   $('themeBtn').textContent = t === 'dark' ? '☀' : '🌙';
-  document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#0b1120' : '#eef2f7';
+  document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#1e2836' : '#d6e0ec';
 }
 function toggleTheme() {
   themeSaved = true;
@@ -479,60 +430,6 @@ matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
   if (!themeSaved) applyTheme(e.matches ? 'light' : 'dark');
 });
 
-/* ---------- Tile reorder ---------- */
-function currentTileOrder() {
-  return [...document.querySelectorAll('#tiles > .tile')].map(t => t.dataset.tile);
-}
-function applyTileOrder(order) {
-  const wrap = $('tiles');
-  order.forEach(id => {
-    const el = wrap.querySelector(`.tile[data-tile="${id}"]`);
-    if (el) wrap.appendChild(el);
-  });
-}
-function setupTileTools() {
-  document.querySelectorAll('#tiles > .tile').forEach(tile => {
-    const bar = document.createElement('div');
-    bar.className = 'tile-tools';
-    bar.innerHTML = `<strong></strong><span style="display:flex;gap:6px;">
-      <button type="button" aria-label="Move up">▲</button>
-      <button type="button" aria-label="Move down">▼</button></span>`;
-    bar.querySelector('strong').textContent = tile.dataset.name;
-    const [up, down] = bar.querySelectorAll('button');
-    up.onclick = () => moveTile(tile, -1);
-    down.onclick = () => moveTile(tile, 1);
-    tile.prepend(bar);
-  });
-  refreshTileButtons();
-}
-function moveTile(tile, dir) {
-  const sib = dir < 0 ? tile.previousElementSibling : tile.nextElementSibling;
-  if (!sib) return;
-  if (dir < 0) tile.parentNode.insertBefore(tile, sib);
-  else tile.parentNode.insertBefore(sib, tile);
-  refreshTileButtons();
-  saveSettings();
-  tile.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  if (radarMap) setTimeout(() => radarMap.invalidateSize(), 150);
-}
-function refreshTileButtons() {
-  const tiles = [...document.querySelectorAll('#tiles > .tile')];
-  tiles.forEach((t, i) => {
-    const [up, down] = t.querySelectorAll('.tile-tools button');
-    up.disabled = i === 0;
-    down.disabled = i === tiles.length - 1;
-  });
-}
-function toggleEditLayout() {
-  const on = document.body.classList.toggle('editing');
-  $('layoutBtn').textContent = on ? 'Done' : '⇅';
-  $('layoutBtn').classList.toggle('active', on);
-}
-function resetTileOrder() {
-  applyTileOrder(['course', 'best', 'radar', 'charts', 'invite']);
-  refreshTileButtons();
-  saveSettings();
-}
 
 /* ---------- INSTALLBUTTON ---------- */
 // Android/Chrome: the phone tells us it can install -> show the Install button.
@@ -573,12 +470,10 @@ function dismissInstall() {
 function init() {
   loadSavedSettings();
   applyTheme(theme);
-  if (tileOrder) applyTileOrder(tileOrder);
-  setupTileTools();
   renderCourseButtons();
   renderCrew();
-  initRadar();
   loadCourseWeather();
+  setInterval(renderCountdown, 30000);   // keep the countdown ticking
   if (isIPhone()) showInstallBar('iphone');
   // redraw the rain/temp chart at its real width when the graphs box opens or the screen turns
   const redraw = () => { if (weatherData && $('chartsDetails').open) evaluateForecast(); };
@@ -588,129 +483,71 @@ function init() {
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
+  document.querySelectorAll('.wx-cell.tap').forEach(c => {   // temp, gusts, rain: open and show the hourly chart
+    const go = () => { $('chartsDetails').open = true; $('chartsDetails').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    c.onclick = go; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+  });
+  document.addEventListener('click', e => { if (!$('courseDD').contains(e.target)) $('courseDD').open = false; });
+  $('courseDD').addEventListener('toggle', () => {   // show the chosen course when the list opens
+    const on = $('courseButtons').querySelector('input:checked');
+    if ($('courseDD').open && on) on.closest('label').scrollIntoView({ block: 'nearest' });
+  });
   DETAIL_IDS.forEach(id => {
     const el = $(id);
     el.addEventListener('toggle', () => {
       saveSettings();
-      if (id === 'radarDetails' && el.open && radarMap) setTimeout(() => radarMap.invalidateSize(), 120);
     });
   });
 }
 
+function pickCourse(c) {
+  selectedCourse = c;
+  $('courseDD').open = false;
+  saveSettings();
+  renderCourseButtons();
+  loadCourseWeather();
+}
+let favs = [];   // pinned course ids; they sort to the top of the list
 function renderCourseButtons() {
-  const wrap = $('courseButtons');
+  const wrap = $('courseButtons'), keep = wrap.scrollTop;
   wrap.innerHTML = '';
-  COURSES.forEach(c => {
-    const btn = document.createElement('button');
-    btn.textContent = c.name;
-    if (c.id === selectedCourse.id) {
-      btn.classList.add('active');
-      setTimeout(() => btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }), 50);
+  let lastGroup = null;
+  [...COURSES].sort((a, b) => favs.includes(b.id) - favs.includes(a.id)).forEach(c => {   // stable sort keeps the usual order within each group
+    const row = document.createElement('label'), fav = favs.includes(c.id);
+    if (favs.length && fav !== lastGroup) {   // headings only once something is starred
+      const h = document.createElement('div');
+      h.className = 'dd-head'; h.setAttribute('aria-hidden', 'true');
+      h.textContent = fav ? '📌 Pinned' : 'All courses';
+      wrap.appendChild(h); lastGroup = fav;
     }
-    btn.onclick = () => {
-      selectedCourse = c;
-      saveSettings();
-      renderCourseButtons();
-      recenterRadar();
-      loadCourseWeather();
+    row.className = 'dd-row';
+    row.innerHTML = `<button type="button" class="star${fav ? ' on' : ''}" aria-pressed="${fav}">📌</button><span></span><input type="radio" name="course" value="${c.id}"${c.id === selectedCourse.id ? ' checked' : ''}>`;
+    row.children[0].setAttribute('aria-label', 'Pin ' + c.name + ' to top');
+    row.children[1].textContent = c.name;
+    row.children[0].onclick = e => {
+      e.preventDefault(); e.stopPropagation();   // star only; don't pick the course
+      favs = fav ? favs.filter(id => id !== c.id) : [...favs, c.id];
+      saveSettings(); renderCourseButtons(); $('courseButtons').scrollTop = keep;
     };
-    wrap.appendChild(btn);
+    row.querySelector('input').onchange = () => pickCourse(c);
+    wrap.appendChild(row);
   });
+  $('courseDDLabel').textContent = selectedCourse.name;
   $('mapsLink').href = `https://www.google.com/maps/search/?api=1&query=${selectedCourse.lat},${selectedCourse.lon}`;
 }
 
-function setDayOffset(offset) {
+let dayPicked = false, autoTomorrow = false;   // dayPicked: user tapped a day button, so never auto-switch
+function setDayOffset(offset, byUser) {
+  if (byUser) dayPicked = true;
   dayOffset = offset;
-  $('day0Btn').classList.toggle('active', offset === 0);
-  $('day1Btn').classList.toggle('active', offset === 1);
   if (weatherData) evaluateForecast();
-}
-
-/* ---------- Radar (NOAA NEXRAD via Iowa State, free, no key) ---------- */
-function updateRadarOpacity() {
-  const pct = Number($('radarOpacity').value);
-  radarOpacity = pct / 100;
-  $('radarOpacityVal').textContent = pct + '%';
-  showRadarFrame(radarIndex);
-  saveSettings();
-}
-
-function initRadar() {
-  if (typeof L === 'undefined') { $('radarTimestamp').textContent = 'Map could not load (offline?).'; return; }
-  radarMap = L.map('radarMap', { zoomControl: true }).setView([selectedCourse.lat, selectedCourse.lon], 9);
-  topoBaseLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
-    attribution: 'Tiles &copy; Esri &mdash; USGS, NOAA', className: 'topo-tile-muted', maxZoom: 18
-  });
-  slateBaseLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-    attribution: 'Tiles &copy; Esri', maxZoom: 16
-  });
-  (baseMapMode === 'slate' ? slateBaseLayer : topoBaseLayer).addTo(radarMap);
-  $('baseMapBtn').textContent = baseMapMode === 'slate' ? 'Map: Slate' : 'Map: Topo';
-  courseMarker = L.circleMarker([selectedCourse.lat, selectedCourse.lon], {
-    radius: 9, fillColor: '#0284c7', color: '#ffffff', weight: 2.5, opacity: 1, fillOpacity: 0.95
-  }).addTo(radarMap).bindPopup(`<b>${selectedCourse.name}</b>`);
-  buildNexradFrames();
-}
-
-function toggleBaseMap() {
-  if (!radarMap) return;
-  const toSlate = baseMapMode === 'topo';
-  radarMap.removeLayer(toSlate ? topoBaseLayer : slateBaseLayer);
-  (toSlate ? slateBaseLayer : topoBaseLayer).addTo(radarMap);
-  baseMapMode = toSlate ? 'slate' : 'topo';
-  $('baseMapBtn').textContent = toSlate ? 'Map: Slate' : 'Map: Topo';
-  saveSettings();
-}
-
-function buildNexradFrames() {
-  if (!radarMap) return;
-  nexradLayers.forEach(l => radarMap.removeLayer(l));
-  nexradLayers = []; nexradLabels = [];
-  const nowMs = Date.now();
-  for (let m = 45; m >= 0; m -= 5) {
-    const suffix = m === 0 ? 'nexrad-n0q-900913' : `nexrad-n0q-900913-m${String(m).padStart(2, '0')}m`;
-    nexradLayers.push(L.tileLayer(`https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/${suffix}/{z}/{x}/{y}.png`, {
-      opacity: 0, zIndex: 10, className: 'radar-tile-boost', attribution: 'NOAA / IEM NEXRAD'
-    }).addTo(radarMap));
-    const tStr = new Date(nowMs - m * 60000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    nexradLabels.push(m === 0 ? `Live (${tStr})` : `${tStr} (-${m}m)`);
-  }
-  showRadarFrame(nexradLayers.length - 1);
-  startRadarLoop();
-}
-
-function showRadarFrame(idx) {
-  nexradLayers.forEach((layer, i) => layer.setOpacity(i === idx ? radarOpacity : 0));
-  radarIndex = idx;
-  if (nexradLabels[idx]) $('radarTimestamp').textContent = `NEXRAD: ${nexradLabels[idx]}`;
-}
-
-function startRadarLoop() {
-  clearInterval(radarTimer);
-  radarTimer = setInterval(() => {
-    if (!radarPlaying || !nexradLayers.length) return;
-    // pause the animation while the radar tile is closed or the page is hidden (saves phone battery)
-    if (!$('radarDetails').open || document.hidden) return;
-    showRadarFrame((radarIndex + 1) % nexradLayers.length);
-  }, 550);
-}
-
-function toggleRadarPlay() {
-  radarPlaying = !radarPlaying;
-  $('radarPlayBtn').textContent = radarPlaying ? 'Pause' : 'Play';
-}
-
-function recenterRadar() {
-  if (!radarMap) return;
-  radarMap.setView([selectedCourse.lat, selectedCourse.lon], 9);
-  if (courseMarker) courseMarker.setLatLng([selectedCourse.lat, selectedCourse.lon]).setPopupContent(`<b>${selectedCourse.name}</b>`);
 }
 
 /* ---------- Weather (Open-Meteo, free, no key) ---------- */
 async function loadCourseWeather() {
   const syncEl = $('syncStatus');
   syncEl.textContent = `Updating ${selectedCourse.name}...`;
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${selectedCourse.lat}&longitude=${selectedCourse.lon}&hourly=temperature_2m,precipitation_probability,cloud_cover,wind_speed_10m,wind_gusts_10m&daily=sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles&forecast_days=3`;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${selectedCourse.lat}&longitude=${selectedCourse.lon}&hourly=temperature_2m,apparent_temperature,precipitation_probability,cloud_cover,wind_speed_10m,wind_gusts_10m,weather_code&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles&minutely_15=precipitation,snowfall&forecast_minutely_15=8&forecast_days=7`;
   const courseId = selectedCourse.id;
   try {
     const res = await fetch(url);
@@ -758,32 +595,108 @@ const ymdLocal = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.get
 const fmtTime = d => new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const pad2 = n => String(n).padStart(2, '0');
 
-// Balanced score (lower = better). Rain counts a little more than wind.
-// Temperature adds a penalty below 50°F or above 85°F.
-function scoreWindow(maxRain, maxGust, avgWind, avgTemp) {
-  const cold = Math.max(0, 50 - avgTemp), hot = Math.max(0, avgTemp - 85);
-  return maxRain * 1.5 + maxGust * 1.3 + avgWind * 0.6 + (cold + hot) * 1.0;
-}
-
 // Pick one Blender icon for a 3-hour window.
-function conditionIcon(maxRain, maxGust, avgCloud) {
+// code = Open-Meteo weather code (missing in old saved forecasts, then it is skipped)
+function conditionIcon(maxRain, maxGust, avgCloud, code) {
+  if (code >= 95) return 'storm';
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
   if (maxRain >= 40) return 'rain';
+  if (code === 45 || code === 48) return 'fog';
   if (maxGust >= 20) return 'wind';
   if (avgCloud >= 70) return 'cloud';
   if (avgCloud >= 30) return 'partly';
   return 'sun';
 }
-let lastForecast = { date: '', windows: [], best: null };
+
+const ICON_NAMES = ['sun', 'partly', 'cloud', 'rain', 'wind', 'moon', 'temp', 'sunrise', 'sunset', 'snow', 'fog', 'storm'];
+// The 7-day "Week at a glance" list (view only)
+function dayName(k, dt) { return k === 0 ? 'Today' : k === 1 ? 'Tomorrow' : dt.toLocaleDateString([], { weekday: 'long' }); }
+function renderDayTiles() {
+  const d = weatherData.daily;
+  let week = '';
+  for (let k = 0; k < 7; k++) {
+    const dt = new Date(); dt.setDate(dt.getDate() + k);
+    const di = d.time.indexOf(ymdLocal(dt));
+    const name = dayName(k, dt);
+    if (di < 0 || !d.temperature_2m_max) continue;   // day not in this (maybe saved) forecast
+    const code = d.weather_code[di], rain = d.precipitation_probability_max[di] ?? 0, gust = Math.round(d.wind_gusts_10m_max[di] ?? 0);
+    const icon = conditionIcon(rain, gust, code <= 1 ? 0 : code === 2 ? 50 : 90, code);
+    week += `<div class="week-row">
+      <strong>${name}</strong><span class="ico ${icon}" role="img" aria-label="${icon}"></span>
+      <span><strong>${Math.round(d.temperature_2m_max[di])}°</strong>&nbsp;<span class="lo">${Math.round(d.temperature_2m_min[di])}°</span></span>
+      <span><span class="ico small rain" role="img" aria-label="Rain chance"></span>${rain}%</span>
+      <span><span class="ico small wind" role="img" aria-label="Gusts"></span>${gust}</span></div>`;
+  }
+  $('weekList').innerHTML = week || '<div class="sub">No forecast yet. Get signal and tap ↻.</div>';
+}
+
+// NEXT2H: rain/snow in the next 2 hours from the free 15-minute forecast, shown in the first icon cell
+const shortTime = dt => fmtTime(dt).replace(':00', '').replace(' AM', 'a').replace(' PM', 'p');   // "8:15p", "8p"
+function renderNowcast() {
+  const m = weatherData.minutely_15;
+  const put = (icon, val, sub, title) => {
+    $('nowIcon').className = 'ico ' + icon; $('nowIcon').style.opacity = icon === 'cloud' && val === '--' ? 0.35 : '';
+    $('nowVal').textContent = val; $('nowSub').textContent = sub; $('nowCell').title = title;
+  };
+  if (!m || !m.time.length || Date.now() - new Date(m.time[0]).getTime() > 30 * 60000) {   // saved/old data: don't guess
+    put('cloud', '--', 'no signal', 'Next 2 hours: needs signal');
+    setNextRain(null, false); return;
+  }
+  const wet = m.precipitation.map(p => p >= 0.1);          // mm in 15 minutes
+  const kind = (m.snowfall || []).some(x => x > 0) ? 'Snow' : 'Rain';
+  const first = wet.indexOf(true), dry = wet.indexOf(false);
+  const di = weatherData.daily.time.indexOf(ymdLocal(new Date()));
+  const isDay = di >= 0 && Date.now() >= new Date(weatherData.daily.sunrise[di]) && Date.now() < new Date(weatherData.daily.sunset[di]);
+  const icon = kind === 'Snow' ? 'snow' : 'rain';
+  if (first < 0) put(isDay ? 'sun' : 'moon', 'Dry', 'next 2 h', 'Dry for the next 2 hours');
+  else if (first === 0) put(icon, kind, dry > 0 ? 'till ' + shortTime(new Date(m.time[dry])) : 'now', dry > 0 ? `${kind} now, easing about ${fmtTime(new Date(m.time[dry]))}` : `${kind} now`);
+  else put(icon, kind, 'at ' + shortTime(new Date(m.time[first])), `${kind} likely from about ${fmtTime(new Date(m.time[first]))}`);
+  setNextRain(first > 0 ? new Date(m.time[first]) : null, first === 0, new Date(new Date(m.time[m.time.length - 1]).getTime() + 15 * 60000));
+}
+
+// COUNTDOWN: time until the next rain. 15-minute forecast first (next 2 h), then the first hour at 30%+ chance.
+let nextRain = { at: null, now: false };
+function setNextRain(at, now, searchFrom) {
+  if (!at && !now) {
+    const h = weatherData.hourly, from = (searchFrom || new Date()).getTime();
+    for (let i = 0; i < h.time.length; i++) {
+      const t = new Date(h.time[i]).getTime();
+      if (t + 3600000 <= from) continue;                       // hour already over (or covered by the 15-min forecast)
+      if ((h.precipitation_probability[i] ?? 0) >= 30) { at = new Date(Math.max(t, from)); break; }
+    }
+  }
+  nextRain = { at, now };
+  renderCountdown();
+}
+function renderCountdown() {
+  const el = $('rainCountdown');
+  if (!el) return;
+  const { at, now } = nextRain;
+  let txt;
+  if (now) { el.textContent = ''; return; }   // the line above already says it is raining now
+  else if (!at) txt = 'No rain in the 7-day forecast';
+  else {
+    const mins = Math.round((at.getTime() - Date.now()) / 60000);
+    if (mins <= 0) txt = 'Rain expected now';
+    else {
+      const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+      txt = 'Rain in ' + (d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`);
+    }
+  }
+  el.textContent = '⏱ ' + txt;
+}
 
 function evaluateForecast() {
+  renderNowcast();
+  renderDayTiles();
   // Find today's date in the forecast (a saved forecast may start on an earlier day)
   const dt = new Date(); dt.setDate(dt.getDate() + dayOffset);
   const targetDateStr = ymdLocal(dt);
   const di = weatherData.daily.time.indexOf(targetDateStr);
   $('inviteDate').value = targetDateStr;
+  $('dayNote').textContent = autoTomorrow && dayOffset === 1 ? 'After dark: showing tomorrow' : '';
   if (di < 0) {
-    lastForecast = { date: targetDateStr, windows: [], best: null };
-    $('statusHeadline').textContent = 'Saved forecast is too old. Get signal and tap ↻.';
+    $('dayNote').textContent = 'Saved forecast is too old. Get signal and tap ↻.';
     renderSms();
     return;
   }
@@ -791,9 +704,10 @@ function evaluateForecast() {
   const sunrise = new Date(weatherData.daily.sunrise[di]);
   const sunset = new Date(weatherData.daily.sunset[di]);
   const lastTee = new Date(sunset.getTime() - ROUND_MINS * 60000);
-  $('statSunrise').textContent = fmtTime(sunrise);
-  $('statSunset').textContent = fmtTime(sunset);
-  $('statLastTee').textContent = `Last tee: ${fmtTime(lastTee)}`;
+  $('statSunrise').textContent = shortTime(sunrise);
+  $('statSunset').textContent = shortTime(sunset);
+  $('statLastTee').textContent = `⛳ Last tee ${fmtTime(lastTee)}`;
+  if (dayOffset === 0 && !dayPicked && Date.now() >= sunset.getTime()) { autoTomorrow = true; setDayOffset(1); return; }
 
   const h = weatherData.hourly;
   const dayHours = [];
@@ -805,61 +719,31 @@ function evaluateForecast() {
     dayHours.push({
       date: t,
       temp: Math.round(h.temperature_2m[i]),
+      feels: h.apparent_temperature ? Math.round(h.apparent_temperature[i]) : null,   // older saved forecasts lack it
       rainProb: h.precipitation_probability[i] ?? 0,
       cloud: h.cloud_cover[i] ?? 0,
       wind: Math.round(h.wind_speed_10m[i]),
-      gust: Math.round(h.wind_gusts_10m[i])
+      gust: Math.round(h.wind_gusts_10m[i]),
+      code: h.weather_code?.[i]
     });
   }
 
-  const now = Date.now();
-  const windows = [];
-  for (let i = 0; i + ROUND_HOURS <= dayHours.length; i++) {
-    const slice = dayHours.slice(i, i + ROUND_HOURS);
-    const start = slice[0].date;
-    // FIX: old version could start a round before sunrise (in the dark)
-    if (start.getTime() < sunrise.getTime() - 10 * 60000) continue;
-    if (start.getTime() > lastTee.getTime()) continue;
-    if (dayOffset === 0 && start.getTime() < now - 45 * 60000) continue;
-    const avgWind = Math.round(slice.reduce((a, b) => a + b.wind, 0) / slice.length);
-    const maxGust = Math.max(...slice.map(x => x.gust));
-    const maxRain = Math.max(...slice.map(x => x.rainProb));
-    const avgTemp = Math.round(slice.reduce((a, b) => a + b.temp, 0) / slice.length);
-    const avgCloud = Math.round(slice.reduce((a, b) => a + b.cloud, 0) / slice.length);
-    windows.push({
-      icon: conditionIcon(maxRain, maxGust, avgCloud),
-      start,
-      label: `${fmtTime(start)} – ${fmtTime(start.getTime() + ROUND_MINS * 60000)}`,
-      time24: `${pad2(start.getHours())}:00`,
-      avgWind, maxGust, maxRain, avgTemp,
-      score: scoreWindow(maxRain, maxGust, avgWind, avgTemp)
-    });
+  renderRainTemp(dayHours);
+  if (dayHours.length) {
+    const temps = dayHours.map(x => x.temp);
+    $('cTemp').textContent = `${Math.min(...temps)}–${Math.max(...temps)}°`;
+    const feels = dayHours.map(x => x.feels).filter(v => v != null);   // coldest feel in daylight (wind chill / damp)
+    $('cFeels').textContent = feels.length ? `feels ${Math.min(...feels)}°` : '';
+    $('cWind').textContent = `${Math.max(...dayHours.map(x => x.gust))} mph`;
+    $('cRain').textContent = `${Math.max(...dayHours.map(x => x.rainProb))}%`;
+  } else ['cTemp', 'cWind', 'cRain'].forEach(id => { $(id).textContent = '--'; });
+  if (dayHours.length) updateDiscAdvice(Math.max(...dayHours.map(x => x.gust)), Math.max(...dayHours.map(x => x.rainProb)));
+  if (!$('inviteTime').dataset.userSet) {
+    // next full hour today (not before sunrise), 10 AM on other days
+    const t = new Date(); t.setMinutes(0, 0, 0); t.setHours(t.getHours() + 1);
+    const hr = dayOffset === 0 ? Math.max(t.getHours(), Math.ceil(sunrise.getHours() + sunrise.getMinutes() / 60)) : 10;
+    $('inviteTime').value = `${pad2(Math.min(hr, 23))}:00`;
   }
-  windows.sort((a, b) => a.score - b.score);
-  const best = windows[0];
-  lastForecast = { date: targetDateStr, windows, best };
-  renderCharts(dayHours, best);
-
-  const headline = $('statusHeadline');
-
-  if (!best) {
-    headline.textContent = 'Not enough daylight left today. Tap Tomorrow.';
-    $('statWind').textContent = '-- mph';
-    $('statRainTemp').textContent = '--% • --°';
-    $('statRainSub').textContent = 'Best window';
-    renderSms();
-    return;
-  }
-
-  $('statWind').textContent = `${best.avgWind} / ${best.maxGust} mph`;
-  $('statWindSub').textContent = `Avg ${best.avgWind} • Gust ${best.maxGust} mph`;
-  $('statRainTemp').textContent = `${best.maxRain}% • ${best.avgTemp}°F`;
-  $('statRainSub').textContent = best.label;
-
-  headline.innerHTML = `Best 3 hours @ ${selectedCourse.name}: <span style="white-space:nowrap">${best.label}</span>`;   // course names are our own list, safe as HTML
-  updateDiscAdvice(best.maxGust, best.maxRain);
-
-  if (!$('inviteTime').dataset.userSet) $('inviteTime').value = best.time24;
   renderSms();
 }
 
@@ -872,17 +756,13 @@ function updateDiscAdvice(gust, rain) {
   $('discAdvice').textContent = 'Disc Tip: ' + tip;
 }
 
-function renderCharts(hours, best) {
-  renderRainTemp(hours, best ? best.start.getTime() : -1);
-}
-
 // One chart: rain % area (left axis), temp bars (right axis), gust strip underneath on the same hour columns.
-function renderRainTemp(hours, bestStart) {
+function renderRainTemp(hours) {
   const box = $('rainTempChart');
   const n = hours.length;
   if (n < 2) { box.innerHTML = '<div class="sub">Not enough daylight hours to chart.</div>'; return; }
   // draw at the real on-screen width so text stays readable on phones
-  const W = Math.max(280, box.clientWidth || 600), H = 258, L = 38, R = 34, T = 14, B = 24, G = 48, pw = W - L - R, ph = H - T - B - G;
+  const W = Math.max(280, box.clientWidth || 600), H = 282, L = 38, R = 34, T = 38, B = 24, G = 48, pw = W - L - R, ph = H - T - B - G;
   const gTop = T + ph + 8, gBase = gTop + G - 8, maxG = Math.max(25, ...hours.map(h => h.gust));
   const temps = hours.map(h => h.temp);
   const lo = Math.min(0, Math.floor((Math.min(...temps) - 2) / 5) * 5);   // bars start at 0°F (lower only if it is below zero)
@@ -891,13 +771,6 @@ function renderRainTemp(hours, bestStart) {
   const yR = v => T + (1 - v / 100) * ph;
   const yT = v => T + (1 - (v - lo) / span) * ph;
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rain chance and temperature by hour">`;
-  // best 3 hours band
-  const bi = hours.findIndex(h => h.date.getTime() === bestStart);
-  if (bi >= 0) {
-    const bx = L + bi * step, bw = Math.min(ROUND_HOURS, n - bi) * step;
-    s += `<rect x="${bx}" y="${T}" width="${bw}" height="${gBase - T}" fill="var(--go)" opacity="0.12"/>`;
-    s += `<text x="${bx + bw / 2}" y="${T + 12}" text-anchor="middle" style="fill:var(--go);font-weight:700">Best</text>`;
-  }
   // grid + both axes (4 steps)
   for (let k = 0; k <= 4; k++) {
     const y = T + (k * ph) / 4;
@@ -905,6 +778,12 @@ function renderRainTemp(hours, bestStart) {
     s += `<text class="ax-rain" x="${L - 6}" y="${y + 4}" text-anchor="end">${100 - k * 25}%</text>`;
     s += `<text class="ax-temp" x="${W - R + 6}" y="${y + 4}">${lo + span - (k * span) / 4}°</text>`;
   }
+  // weather icon above each hour (cut from the same icons.webp sprite)
+  const isz = Math.min(22, step - 4);
+  hours.forEach((h, i) => {
+    const k = ICON_NAMES.indexOf(conditionIcon(h.rainProb, h.gust, h.cloud, h.code));
+    s += `<svg x="${x(i) - isz / 2}" y="${T - isz - 6}" width="${isz}" height="${isz}" viewBox="${k * 128} 0 128 128"><image href="icons.webp" width="${ICON_NAMES.length * 128}" height="128"/></svg>`;
+  });
   // hour labels (every 2nd hour so they fit on a phone)
   hours.forEach((h, i) => {
     if (i % 2) return;
@@ -937,6 +816,7 @@ function renderRainTemp(hours, bestStart) {
   s += `<circle id="rtDotT" r="4.5" fill="var(--temp)" stroke="var(--card)" stroke-width="2" visibility="hidden"/>`;
   s += `<rect x="${L}" y="${T}" width="${pw}" height="${gBase - T}" fill="transparent" id="rtHit"/></svg><div class="rt-tip" hidden></div>`;
   box.innerHTML = s;
+  $('rtPick').textContent = 'Tap an hour to see it and set your tee time.';
 
   const svg = box.querySelector('svg'), tip = box.querySelector('.rt-tip');
   const show = ev => {
@@ -960,11 +840,27 @@ function renderRainTemp(hours, bestStart) {
   };
   const hit = svg.getElementById('rtHit');
   hit.addEventListener('pointermove', show);
-  hit.addEventListener('pointerdown', show);
+  hit.addEventListener('pointerdown', ev => {
+    show(ev);
+    // TEETIME: the tapped hour stays below the chart, with a button to use it in the invite
+    const r = svg.getBoundingClientRect();
+    const h = hours[Math.max(0, Math.min(n - 1, Math.floor(((((ev.clientX - r.left) / r.width) * W) - L) / step)))];
+    const hr = h.date.getHours(), label = h.date.toLocaleTimeString([], { hour: 'numeric' });
+    $('rtPick').innerHTML = `<strong>${label}</strong><span>💧 ${h.rainProb}% • 🌡 ${h.temp}°F • 💨 ${h.gust} mph</span><button type="button" onclick="setTeeTime(${hr}, this)">Set ${label} tee time</button>`;
+  });
   hit.addEventListener('pointerleave', hide);
 }
 
 /* ---------- Text invite ---------- */
+function setTeeTime(hr, btn) {
+  const el = $('inviteTime');
+  el.value = `${pad2(hr)}:00`;
+  el.dataset.userSet = 'true';
+  $('smsDetails').open = true;
+  renderSms();
+  btn.textContent = 'Tee time set ✓';
+}
+
 function renderCrew() {
   const wrap = $('crewPills');
   wrap.innerHTML = '';
@@ -997,13 +893,17 @@ function clearSavedNames() {
 }
 
 // WEATHERTEXT: weather for the 3 hours starting at the picked tee time.
-const ICON_EMOJI = { sun: '☀️', partly: '⛅', cloud: '☁️', rain: '🌧️', wind: '💨' };
+const ICON_EMOJI = { sun: '☀️', partly: '⛅', cloud: '☁️', rain: '🌧️', wind: '💨', snow: '❄️', fog: '🌫️', storm: '⛈️' };
 function weatherLines(dateVal, hour) {
-  const f = lastForecast;
-  if (!f.best || dateVal !== f.date) return '';          // no forecast for that day
-  const w = f.windows.find(x => x.start.getHours() === hour);
-  if (!w) return '';
-  return `\n${ICON_EMOJI[w.icon]} ${w.avgTemp}°F • 💨 ${w.maxGust} mph gusts • 💧 ${w.maxRain}% rain`;
+  const h = weatherData && weatherData.hourly;
+  const i = h ? h.time.indexOf(`${dateVal}T${pad2(hour)}:00`) : -1;
+  if (i < 0) return '';                                   // no forecast for that day/time
+  const r = [i, i + 1, i + 2].filter(k => k < h.time.length);
+  const maxRain = Math.max(...r.map(k => h.precipitation_probability[k] ?? 0));
+  const maxGust = Math.round(Math.max(...r.map(k => h.wind_gusts_10m[k])));
+  const avgTemp = Math.round(r.reduce((a, k) => a + h.temperature_2m[k], 0) / r.length);
+  const avgCloud = r.reduce((a, k) => a + (h.cloud_cover[k] ?? 0), 0) / r.length;
+  return `\n${ICON_EMOJI[conditionIcon(maxRain, maxGust, avgCloud, Math.max(...r.map(k => h.weather_code?.[k] ?? 0)))]} ${avgTemp}°F • 💨 ${maxGust} mph gusts • 💧 ${maxRain}% rain`;
 }
 
 // NICEDATE: "2026-12-15" -> "Tue Dec 15" (built by hand so every browser gives the same text)
