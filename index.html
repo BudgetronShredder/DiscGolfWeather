@@ -206,7 +206,7 @@
     padding: 6px 10px; border-radius: 8px; background: rgba(56, 189, 248, 0.1);
   }
   .saved-toast {
-    position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 1000; pointer-events: none;
+    position: fixed; bottom: 92px; left: 50%;   /* above the Copy/Send bar, so it never covers the title */ transform: translateX(-50%); z-index: 1000; pointer-events: none;
     font-size: 0.84rem; font-weight: 700; color: var(--ok-text); background: var(--card);
     border: 1px solid var(--card-border); padding: 4px 12px; border-radius: 999px;
     opacity: 0; transition: opacity 0.25s ease;
@@ -735,7 +735,7 @@ function evaluateForecast() {
   }
 
   renderRainTemp(dayHours);
-  renderBestWindow(dayHours, sunrise, lastTee);
+  const best = renderBestWindow(dayHours, sunrise, lastTee);
   if (dayHours.length) {
     const temps = dayHours.map(x => x.temp);
     $('cTemp').textContent = `${Math.min(...temps)}–${Math.max(...temps)}°`;
@@ -746,9 +746,9 @@ function evaluateForecast() {
   } else ['cTemp', 'cWind', 'cRain'].forEach(id => { $(id).textContent = '--'; });
   if (dayHours.length) updateDiscAdvice(Math.max(...dayHours.map(x => x.gust)), Math.max(...dayHours.map(x => x.rainProb)));
   if (!$('inviteTime').dataset.userSet) {
-    // next full hour today (not before sunrise), 10 AM on other days
+    // start of the best 3 hours; if none, next full hour today (not before sunrise), 10 AM on other days
     const t = new Date(); t.setMinutes(0, 0, 0); t.setHours(t.getHours() + 1);
-    const hr = dayOffset === 0 ? Math.max(t.getHours(), Math.ceil(sunrise.getHours() + sunrise.getMinutes() / 60)) : 10;
+    const hr = best ? best.start.getHours() : dayOffset === 0 ? Math.max(t.getHours(), Math.ceil(sunrise.getHours() + sunrise.getMinutes() / 60)) : 10;
     $('inviteTime').value = `${pad2(Math.min(hr, 23))}:00`;
   }
   renderSms();
@@ -770,9 +770,10 @@ function renderBestWindow(dayHours, sunrise, lastTee) {
     if (!best || score < best.score) best = { start: s[0].date, rain, gust, score };
   }
   el.hidden = false;
-  if (!best) { el.textContent = 'Not enough daylight left for 3 hours'; el.onclick = null; return; }
+  if (!best) { el.textContent = 'Not enough daylight left for 3 hours'; el.onclick = null; return null; }
   el.textContent = `⭐ Best ${shortTime(best.start)}–${shortTime(best.start.getTime() + ROUND_MINS * 60000)} • ${best.rain}% rain • ${best.gust} mph gusts`;
   el.onclick = () => setTeeTime(best.start.getHours(), el);
+  return best;
 }
 
 function updateDiscAdvice(gust, rain) {
